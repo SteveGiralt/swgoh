@@ -260,6 +260,9 @@ class SWGOHDataContext:
         # Get defense contributor statistics (who deployed and how they performed)
         our_stats['defense_contributors'] = self._get_defense_contributors()
 
+        # Get participation report - CRITICAL for AI to answer participation questions
+        our_stats['_participation_report'] = self.get_participation_report(min_banners=50, min_attacks=1)
+
         # Store full dataframes for potential detailed queries
         our_stats['_our_df'] = our_df
         our_stats['_opponent_df'] = opponent_df

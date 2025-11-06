@@ -308,6 +308,26 @@ export OPENAI_MODEL=gpt-4o
 export ANTHROPIC_MODEL=opus
 ```
 
+## Recent Updates
+
+### AI Context Enhancements
+
+The AI query feature now includes comprehensive participation tracking:
+
+- Automatically loads guild roster data for complete member tracking
+- Provides detailed participation statistics including:
+  - Total guild members
+  - Non-participants by name
+  - Distinction between attackers and defenders
+  - Underperformers with banner counts
+- Accurate participation rate calculations
+
+Example queries that now work correctly:
+- "Who were our non-participants?"
+- "What's our participation rate?"
+- "How many people participated?"
+- "Who only defended but didn't attack?"
+
 ## What's Next?
 
 The menu system provides a user-friendly interface to all the analyzer's features. All the original CLI functionality remains available for scripting and automation.

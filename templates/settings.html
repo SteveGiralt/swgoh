@@ -1,0 +1,124 @@
+{% extends "base.html" %}
+
+{% block title %}Settings - SWGOH Analyzer{% endblock %}
+
+{% block content %}
+<div class="px-4 sm:px-0">
+    <h2 class="text-3xl font-bold text-gray-900 mb-6">Settings</h2>
+
+    <!-- Configuration Display -->
+    <div class="bg-white shadow rounded-lg divide-y divide-gray-200">
+        <div class="p-6">
+            <h3 class="text-lg font-medium text-gray-900 mb-4">Current Configuration</h3>
+
+            <dl class="space-y-4">
+                <div class="flex justify-between items-center">
+                    <dt class="text-sm font-medium text-gray-500">Guild ID</dt>
+                    <dd class="text-sm text-gray-900 font-mono">{{ guild_id }}</dd>
+                </div>
+                <div class="flex justify-between items-center">
+                    <dt class="text-sm font-medium text-gray-500">Ally Code</dt>
+                    <dd class="text-sm text-gray-900 font-mono">{{ ally_code }}</dd>
+                </div>
+                <div class="flex justify-between items-center">
+                    <dt class="text-sm font-medium text-gray-500">AI Provider</dt>
+                    <dd class="text-sm text-gray-900">{{ ai_provider }}</dd>
+                </div>
+                <div class="flex justify-between items-center">
+                    <dt class="text-sm font-medium text-gray-500">Data Directory</dt>
+                    <dd class="text-sm text-gray-900 font-mono">{{ data_dir }}</dd>
+                </div>
+                <div class="flex justify-between items-center">
+                    <dt class="text-sm font-medium text-gray-500">API Status</dt>
+                    <dd>
+                        <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium {% if api_configured %}bg-green-100 text-green-800{% else %}bg-red-100 text-red-800{% endif %}">
+                            {% if api_configured %}✓ Configured{% else %}Not Configured{% endif %}
+                        </span>
+                    </dd>
+                </div>
+            </dl>
+        </div>
+
+        <div class="p-6">
+            <h3 class="text-lg font-medium text-gray-900 mb-4">Configuration Instructions</h3>
+
+            <div class="space-y-4 text-sm text-gray-600">
+                <p>To change these settings, edit your <code class="bg-gray-100 px-2 py-1 rounded">.env</code> file in the project directory:</p>
+
+                <div class="bg-gray-50 rounded-lg p-4 font-mono text-xs">
+                    <pre>SWGOH_API_KEY=your_api_key_here
+SWGOH_DISCORD_ID=your_discord_id_here
+SWGOH_GUILD_ID={{ guild_id }}
+SWGOH_ALLY_CODE={{ ally_code }}
+DEFAULT_AI_PROVIDER={{ ai_provider }}</pre>
+                </div>
+
+                <p class="mt-4">After updating the <code class="bg-gray-100 px-2 py-1 rounded">.env</code> file, restart the web server for changes to take effect.</p>
+            </div>
+        </div>
+
+        <div class="p-6">
+            <h3 class="text-lg font-medium text-gray-900 mb-4">Available AI Providers</h3>
+
+            <div class="space-y-3">
+                <div class="flex items-start">
+                    <div class="flex items-center h-5">
+                        <input id="openai" name="provider" type="radio" {% if ai_provider == 'openai' %}checked{% endif %} disabled class="focus:ring-blue-500 h-4 w-4 text-blue-600 border-gray-300">
+                    </div>
+                    <div class="ml-3 text-sm">
+                        <label for="openai" class="font-medium text-gray-700">OpenAI</label>
+                        <p class="text-gray-500">GPT-4 and GPT-3.5 models</p>
+                    </div>
+                </div>
+
+                <div class="flex items-start">
+                    <div class="flex items-center h-5">
+                        <input id="anthropic" name="provider" type="radio" {% if ai_provider == 'anthropic' %}checked{% endif %} disabled class="focus:ring-blue-500 h-4 w-4 text-blue-600 border-gray-300">
+                    </div>
+                    <div class="ml-3 text-sm">
+                        <label for="anthropic" class="font-medium text-gray-700">Anthropic</label>
+                        <p class="text-gray-500">Claude models (Opus, Sonnet, Haiku)</p>
+                    </div>
+                </div>
+
+                <div class="flex items-start">
+                    <div class="flex items-center h-5">
+                        <input id="google" name="provider" type="radio" {% if ai_provider == 'google' %}checked{% endif %} disabled class="focus:ring-blue-500 h-4 w-4 text-blue-600 border-gray-300">
+                    </div>
+                    <div class="ml-3 text-sm">
+                        <label for="google" class="font-medium text-gray-700">Google</label>
+                        <p class="text-gray-500">Gemini models</p>
+                    </div>
+                </div>
+            </div>
+
+            <p class="mt-4 text-sm text-gray-500">Set <code class="bg-gray-100 px-2 py-1 rounded">DEFAULT_AI_PROVIDER</code> in your .env file to change the provider.</p>
+        </div>
+
+        <div class="p-6">
+            <h3 class="text-lg font-medium text-gray-900 mb-4">System Information</h3>
+
+            <div class="bg-blue-50 border-l-4 border-blue-400 p-4 mb-4">
+                <div class="flex">
+                    <div class="flex-shrink-0">
+                        <svg class="h-5 w-5 text-blue-400" viewBox="0 0 20 20" fill="currentColor">
+                            <path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7-4a1 1 0 11-2 0 1 1 0 012 0zM9 9a1 1 0 000 2v3a1 1 0 001 1h1a1 1 0 100-2v-3a1 1 0 00-1-1H9z" clip-rule="evenodd"/>
+                        </svg>
+                    </div>
+                    <div class="ml-3">
+                        <p class="text-sm text-blue-700">
+                            <strong>Web Interface:</strong> This web UI provides an alternative to the command-line menu system. Both interfaces share the same cached data stored in <code class="bg-blue-100 px-1 rounded">{{ data_dir }}</code>.
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="space-y-2 text-sm text-gray-600">
+                <p><strong>Menu CLI:</strong> Run <code class="bg-gray-100 px-2 py-1 rounded">python swgoh_menu.py</code> for terminal-based interface</p>
+                <p><strong>Legacy CLI:</strong> Run <code class="bg-gray-100 px-2 py-1 rounded">python swgoh_api_client.py --help</code> for command-line options</p>
+                <p><strong>Documentation:</strong> See <code class="bg-gray-100 px-2 py-1 rounded">MENU_GUIDE.md</code> for detailed usage instructions</p>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

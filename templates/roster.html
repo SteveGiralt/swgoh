@@ -1,0 +1,303 @@
+{% extends "base.html" %}
+
+{% block title %}Guild Roster - SWGOH Analyzer{% endblock %}
+
+{% block content %}
+<div class="px-4 sm:px-0">
+    <h2 class="text-3xl font-bold text-gray-900 mb-6">Guild Roster</h2>
+
+    {% if no_data %}
+    <div class="bg-yellow-50 border-l-4 border-yellow-400 p-4 mb-6">
+        <div class="flex">
+            <div class="flex-shrink-0">
+                <svg class="h-5 w-5 text-yellow-400" viewBox="0 0 20 20" fill="currentColor">
+                    <path fill-rule="evenodd" d="M8.257 3.099c.765-1.36 2.722-1.36 3.486 0l5.58 9.92c.75 1.334-.213 2.98-1.742 2.98H4.42c-1.53 0-2.493-1.646-1.743-2.98l5.58-9.92zM11 13a1 1 0 11-2 0 1 1 0 012 0zm-1-8a1 1 0 00-1 1v3a1 1 0 002 0V6a1 1 0 00-1-1z" clip-rule="evenodd"/>
+                </svg>
+            </div>
+            <div class="ml-3">
+                <p class="text-sm text-yellow-700">
+                    No guild roster data found. Please <a href="/" class="font-medium underline">refresh roster</a> first.
+                </p>
+            </div>
+        </div>
+    </div>
+    {% else %}
+
+    <!-- Loading Indicator -->
+    <div id="loading" class="text-center py-12">
+        <svg class="animate-spin h-12 w-12 text-blue-500 mx-auto" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+            <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+            <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+        </svg>
+        <p class="mt-4 text-gray-600">Loading roster...</p>
+    </div>
+
+    <!-- Roster Content -->
+    <div id="roster-content" class="hidden">
+        <!-- Guild Header -->
+        <div class="bg-white shadow rounded-lg mb-6 overflow-hidden">
+            <div class="bg-gradient-to-r from-blue-600 to-blue-700 px-6 py-4">
+                <h3 id="guild-name" class="text-2xl font-bold text-white">Loading...</h3>
+            </div>
+            <div class="px-6 py-4">
+                <div class="grid grid-cols-3 gap-4">
+                    <div class="bg-gray-50 p-4 rounded">
+                        <p class="text-sm text-gray-600">Total Members</p>
+                        <p id="member-count" class="text-2xl font-bold text-gray-900">-</p>
+                    </div>
+                    <div class="bg-gray-50 p-4 rounded">
+                        <p class="text-sm text-gray-600">Guild GP</p>
+                        <p id="guild-gp" class="text-2xl font-bold text-gray-900">-</p>
+                    </div>
+                    <div class="bg-gray-50 p-4 rounded">
+                        <p class="text-sm text-gray-600">Avg Member GP</p>
+                        <p id="avg-member-gp" class="text-2xl font-bold text-gray-900">-</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Search and Filters -->
+        <div class="bg-white shadow rounded-lg mb-6 p-4">
+            <div class="flex gap-4 items-center">
+                <div class="flex-1">
+                    <input type="text" id="search-input" class="shadow-sm focus:ring-blue-500 focus:border-blue-500 block w-full sm:text-sm border-gray-300 rounded-md" placeholder="Search by name or ally code..." oninput="filterRoster()">
+                </div>
+                <div>
+                    <select id="sort-select" class="shadow-sm focus:ring-blue-500 focus:border-blue-500 block w-full sm:text-sm border-gray-300 rounded-md" onchange="sortRoster()">
+                        <option value="gp_desc">GP: High to Low</option>
+                        <option value="gp_asc">GP: Low to High</option>
+                        <option value="name_asc">Name: A-Z</option>
+                        <option value="name_desc">Name: Z-A</option>
+                        <option value="level_desc">Level: High to Low</option>
+                    </select>
+                </div>
+            </div>
+        </div>
+
+        <!-- Roster Table -->
+        <div class="bg-white shadow rounded-lg overflow-hidden">
+            <div class="overflow-x-auto">
+                <table class="min-w-full divide-y divide-gray-200">
+                    <thead class="bg-gray-50">
+                        <tr>
+                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">#</th>
+                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Player Name</th>
+                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Ally Code</th>
+                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Level</th>
+                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Total GP</th>
+                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Character GP</th>
+                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Ship GP</th>
+                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Role</th>
+                        </tr>
+                    </thead>
+                    <tbody id="roster-table-body" class="bg-white divide-y divide-gray-200">
+                        <!-- Populated by JavaScript -->
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Roster Stats -->
+        <div class="mt-6 grid grid-cols-1 md:grid-cols-3 gap-4">
+            <div class="bg-white shadow rounded-lg p-6">
+                <h4 class="text-sm font-medium text-gray-500 mb-2">GP Distribution</h4>
+                <div id="gp-stats" class="space-y-2 text-sm text-gray-700">
+                    <!-- Populated by JavaScript -->
+                </div>
+            </div>
+            <div class="bg-white shadow rounded-lg p-6">
+                <h4 class="text-sm font-medium text-gray-500 mb-2">Member Levels</h4>
+                <div id="level-stats" class="space-y-2 text-sm text-gray-700">
+                    <!-- Populated by JavaScript -->
+                </div>
+            </div>
+            <div class="bg-white shadow rounded-lg p-6">
+                <h4 class="text-sm font-medium text-gray-500 mb-2">Roles</h4>
+                <div id="role-stats" class="space-y-2 text-sm text-gray-700">
+                    <!-- Populated by JavaScript -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    {% endif %}
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+    let allMembers = [];
+    let filteredMembers = [];
+
+    async function loadRoster() {
+        try {
+            const data = await apiCall('/api/roster');
+
+            // Update header
+            document.getElementById('guild-name').textContent = data.guild_name;
+            document.getElementById('member-count').textContent = data.member_count;
+            document.getElementById('guild-gp').textContent = formatNumber(data.guild_gp);
+
+            const avgGP = data.member_count > 0 ? Math.round(data.guild_gp / data.member_count) : 0;
+            document.getElementById('avg-member-gp').textContent = formatNumber(avgGP);
+
+            // Store members
+            allMembers = data.members;
+            filteredMembers = [...allMembers];
+
+            // Render table
+            renderRoster();
+
+            // Calculate stats
+            calculateStats();
+
+            // Show content, hide loading
+            document.getElementById('loading').classList.add('hidden');
+            document.getElementById('roster-content').classList.remove('hidden');
+
+        } catch (error) {
+            showToast(error.message, 'error');
+            document.getElementById('loading').innerHTML = `
+                <div class="bg-red-50 border-l-4 border-red-400 p-4">
+                    <p class="text-sm text-red-700">Error loading roster: ${error.message}</p>
+                </div>
+            `;
+        }
+    }
+
+    function renderRoster() {
+        const tbody = document.getElementById('roster-table-body');
+        tbody.innerHTML = '';
+
+        filteredMembers.forEach((member, index) => {
+            const row = document.createElement('tr');
+            row.className = index % 2 === 0 ? 'bg-white' : 'bg-gray-50';
+
+            // Get role badge color
+            let roleBadgeClass = 'bg-gray-100 text-gray-800';
+            if (member.member_level_name === 'Leader') {
+                roleBadgeClass = 'bg-purple-100 text-purple-800';
+            } else if (member.member_level_name === 'Officer') {
+                roleBadgeClass = 'bg-blue-100 text-blue-800';
+            }
+
+            row.innerHTML = `
+                <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">${index + 1}</td>
+                <td class="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900">${member.player_name}</td>
+                <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500 font-mono">${member.ally_code}</td>
+                <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">${member.player_level}</td>
+                <td class="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900">${formatNumber(member.galactic_power)}</td>
+                <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">${formatNumber(member.character_gp)}</td>
+                <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">${formatNumber(member.ship_gp)}</td>
+                <td class="px-6 py-4 whitespace-nowrap">
+                    <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${roleBadgeClass}">
+                        ${member.member_level_name}
+                    </span>
+                </td>
+            `;
+            tbody.appendChild(row);
+        });
+    }
+
+    function filterRoster() {
+        const searchTerm = document.getElementById('search-input').value.toLowerCase();
+
+        filteredMembers = allMembers.filter(member => {
+            return member.player_name.toLowerCase().includes(searchTerm) ||
+                   member.ally_code.includes(searchTerm);
+        });
+
+        sortRoster();
+    }
+
+    function sortRoster() {
+        const sortBy = document.getElementById('sort-select').value;
+
+        filteredMembers.sort((a, b) => {
+            switch(sortBy) {
+                case 'gp_desc':
+                    return b.galactic_power - a.galactic_power;
+                case 'gp_asc':
+                    return a.galactic_power - b.galactic_power;
+                case 'name_asc':
+                    return a.player_name.localeCompare(b.player_name);
+                case 'name_desc':
+                    return b.player_name.localeCompare(a.player_name);
+                case 'level_desc':
+                    return b.player_level - a.player_level;
+                default:
+                    return 0;
+            }
+        });
+
+        renderRoster();
+    }
+
+    function calculateStats() {
+        // GP Distribution
+        const gpRanges = {
+            '10M+': allMembers.filter(m => m.galactic_power >= 10000000).length,
+            '8M-10M': allMembers.filter(m => m.galactic_power >= 8000000 && m.galactic_power < 10000000).length,
+            '6M-8M': allMembers.filter(m => m.galactic_power >= 6000000 && m.galactic_power < 8000000).length,
+            '4M-6M': allMembers.filter(m => m.galactic_power >= 4000000 && m.galactic_power < 6000000).length,
+            'Under 4M': allMembers.filter(m => m.galactic_power < 4000000).length,
+        };
+
+        const gpStatsDiv = document.getElementById('gp-stats');
+        gpStatsDiv.innerHTML = Object.entries(gpRanges)
+            .filter(([_, count]) => count > 0)
+            .map(([range, count]) => `
+                <div class="flex justify-between">
+                    <span>${range}:</span>
+                    <span class="font-medium">${count}</span>
+                </div>
+            `).join('');
+
+        // Player Levels
+        const levels = {};
+        allMembers.forEach(m => {
+            levels[m.player_level] = (levels[m.player_level] || 0) + 1;
+        });
+
+        const levelStatsDiv = document.getElementById('level-stats');
+        levelStatsDiv.innerHTML = Object.entries(levels)
+            .sort(([a], [b]) => b - a)
+            .map(([level, count]) => `
+                <div class="flex justify-between">
+                    <span>Level ${level}:</span>
+                    <span class="font-medium">${count}</span>
+                </div>
+            `).join('');
+
+        // Roles
+        const roles = {};
+        allMembers.forEach(m => {
+            roles[m.member_level_name] = (roles[m.member_level_name] || 0) + 1;
+        });
+
+        const roleStatsDiv = document.getElementById('role-stats');
+        roleStatsDiv.innerHTML = Object.entries(roles)
+            .map(([role, count]) => `
+                <div class="flex justify-between">
+                    <span>${role}${count > 1 ? 's' : ''}:</span>
+                    <span class="font-medium">${count}</span>
+                </div>
+            `).join('');
+    }
+
+    function formatNumber(num) {
+        if (num >= 1000000) {
+            return (num / 1000000).toFixed(2) + 'M';
+        } else if (num >= 1000) {
+            return (num / 1000).toFixed(1) + 'K';
+        }
+        return num.toLocaleString();
+    }
+
+    // Load roster on page load
+    if (!{{ no_data|tojson }}) {
+        loadRoster();
+    }
+</script>
+{% endblock %}

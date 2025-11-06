@@ -313,6 +313,8 @@ def create_analyzer(
     Raises:
         ValueError: If data file cannot be loaded
     """
+    from pathlib import Path
+
     # Create data context
     context = SWGOHDataContext(
         guild_id=guild_id or "BQ4f8IJyRma4IWSSCurp4Q",
@@ -322,6 +324,14 @@ def create_analyzer(
     # Load TW data
     if not context.load_tw_logs(data_file):
         raise ValueError(f"Failed to load TW logs from {data_file}")
+
+    # Try to load guild data from standard location for participation info
+    guild_data_file = Path.home() / '.swgoh_data' / 'guild_data.json'
+    if guild_data_file.exists():
+        logger.info(f"Loading guild data from {guild_data_file} for participation tracking")
+        context.load_guild_data(str(guild_data_file))
+    else:
+        logger.warning("Guild data not found - participation report will be limited to TW log data only")
 
     # Create analyzer
     analyzer = SWGOHAIAnalyzer(

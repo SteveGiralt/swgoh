@@ -129,6 +129,14 @@ Bad: [Still keep it focused and structured]
 - The user requests recommendations or strategy
 - The numbers require explanation to be meaningful
 
+**Participation Questions:**
+- When asked about non-participants or who didn't participate, use the Participation Summary section
+- The summary includes total guild members, so you can calculate participation rates
+- List specific player names from the non-participants list
+- Distinguish between non-participants (did nothing) and underperformers (participated but poorly)
+- **IMPORTANT**: "Players Who Attacked" is only offensive participation. Total participants = Total Guild Members - Non-Participants
+- Some players may have deployed defense but not attacked, so they ARE participants even if not attackers
+
 Be helpful, accurate, and concise. Don't over-explain simple questions."""
 
 
@@ -286,6 +294,47 @@ def format_tw_summary(summary_stats: dict) -> str:
                 f"{defender['hold_rate']:.1f}% | {defender['banners_given_up']} |"
             )
         context_parts.append("")
+
+    # Participation data - CRITICAL for answering participation questions
+    participation = summary_stats.get('_participation_report')
+    if participation:
+        context_parts.append("### Participation Summary")
+        context_parts.append("")
+        context_parts.append(f"- **Total Guild Members**: {participation.get('total_players', 'N/A')}")
+        context_parts.append(f"- **Players Who Attacked**: {participation.get('players_who_attacked', 'N/A')}")
+        context_parts.append(f"- **Players Who Deployed Defense**: {participation.get('players_who_defended', 'N/A')}")
+        context_parts.append(f"- **Minimum Banners Threshold**: {participation.get('min_banners_threshold', 50)}")
+        context_parts.append("")
+
+        # Non-participants
+        non_participants = participation.get('non_participants', [])
+        if non_participants:
+            context_parts.append(f"**Non-Participants ({len(non_participants)})**: Did not attack or deploy defense")
+            context_parts.append("")
+            # List up to 20 non-participants
+            for player in non_participants[:20]:
+                context_parts.append(f"- {player['player_name']}")
+            if len(non_participants) > 20:
+                context_parts.append(f"- ... and {len(non_participants) - 20} more")
+            context_parts.append("")
+        else:
+            context_parts.append("**Non-Participants**: None - everyone participated!")
+            context_parts.append("")
+
+        # Underperformers
+        underperformers = participation.get('underperformers', [])
+        if underperformers:
+            context_parts.append(f"**Underperformers ({len(underperformers)})**: Attacked but earned less than {participation.get('min_banners_threshold', 50)} banners")
+            context_parts.append("")
+            for player in underperformers[:10]:
+                context_parts.append(
+                    f"- {player['player_name']}: {player['attacks']} attacks, "
+                    f"{player['total_banners']} total banners "
+                    f"(Off: {player['offensive_banners']}, Def: {player['defensive_banners']})"
+                )
+            if len(underperformers) > 10:
+                context_parts.append(f"- ... and {len(underperformers) - 10} more")
+            context_parts.append("")
 
     # Additional context note
     context_parts.append("*Note: Full detailed data is available if you need specific player lookups or deeper analysis.*")

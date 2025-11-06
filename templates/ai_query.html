@@ -1,0 +1,276 @@
+{% extends "base.html" %}
+
+{% block title %}AI Query - SWGOH Analyzer{% endblock %}
+
+{% block content %}
+<div class="px-4 sm:px-0">
+    <h2 class="text-3xl font-bold text-gray-900 mb-6">AI Query</h2>
+
+    {% if no_data %}
+    <div class="bg-yellow-50 border-l-4 border-yellow-400 p-4 mb-6">
+        <div class="flex">
+            <div class="flex-shrink-0">
+                <svg class="h-5 w-5 text-yellow-400" viewBox="0 0 20 20" fill="currentColor">
+                    <path fill-rule="evenodd" d="M8.257 3.099c.765-1.36 2.722-1.36 3.486 0l5.58 9.92c.75 1.334-.213 2.98-1.742 2.98H4.42c-1.53 0-2.493-1.646-1.743-2.98l5.58-9.92zM11 13a1 1 0 11-2 0 1 1 0 012 0zm-1-8a1 1 0 00-1 1v3a1 1 0 002 0V6a1 1 0 00-1-1z" clip-rule="evenodd"/>
+                </svg>
+            </div>
+            <div class="ml-3">
+                <p class="text-sm text-yellow-700">
+                    No TW logs found. Please <a href="/" class="font-medium underline">refresh data</a> first.
+                </p>
+            </div>
+        </div>
+    </div>
+    {% else %}
+
+    <!-- Mode Tabs -->
+    <div class="bg-white shadow rounded-lg mb-6">
+        <div class="border-b border-gray-200">
+            <nav class="-mb-px flex space-x-8 px-6" aria-label="Tabs">
+                <button onclick="switchMode('query')" class="mode-tab border-blue-500 text-blue-600 whitespace-nowrap py-4 px-1 border-b-2 font-medium text-sm" data-mode="query">
+                    Single Query
+                </button>
+                <button onclick="switchMode('chat')" class="mode-tab border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300 whitespace-nowrap py-4 px-1 border-b-2 font-medium text-sm" data-mode="chat">
+                    Chat Mode
+                </button>
+            </nav>
+        </div>
+    </div>
+
+    <!-- Single Query Mode -->
+    <div id="query-mode" class="space-y-6">
+        <div class="bg-white shadow rounded-lg p-6">
+            <h3 class="text-lg font-medium text-gray-900 mb-4">Ask a Question</h3>
+            <p class="text-sm text-gray-600 mb-4">Ask questions about your TW data using natural language.</p>
+
+            <!-- Example Questions -->
+            <div class="mb-4">
+                <p class="text-sm font-medium text-gray-700 mb-2">Example questions:</p>
+                <div class="flex flex-wrap gap-2">
+                    <button onclick="setQuery('Who was our top performer?')" class="inline-flex items-center px-3 py-1 border border-gray-300 shadow-sm text-xs font-medium rounded-md text-gray-700 bg-white hover:bg-gray-50">
+                        Who was our top performer?
+                    </button>
+                    <button onclick="setQuery('How many attacks did we make?')" class="inline-flex items-center px-3 py-1 border border-gray-300 shadow-sm text-xs font-medium rounded-md text-gray-700 bg-white hover:bg-gray-50">
+                        How many attacks did we make?
+                    </button>
+                    <button onclick="setQuery('Which leaders gave us the most trouble?')" class="inline-flex items-center px-3 py-1 border border-gray-300 shadow-sm text-xs font-medium rounded-md text-gray-700 bg-white hover:bg-gray-50">
+                        Which leaders gave us trouble?
+                    </button>
+                    <button onclick="setQuery('Analyze our attack efficiency')" class="inline-flex items-center px-3 py-1 border border-gray-300 shadow-sm text-xs font-medium rounded-md text-gray-700 bg-white hover:bg-gray-50">
+                        Analyze our efficiency
+                    </button>
+                </div>
+            </div>
+
+            <div class="flex gap-2">
+                <input type="text" id="query-input" class="flex-1 shadow-sm focus:ring-blue-500 focus:border-blue-500 block w-full sm:text-sm border-gray-300 rounded-md" placeholder="Enter your question..." onkeypress="if(event.key==='Enter') submitQuery()">
+                <button onclick="submitQuery()" class="inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-md shadow-sm text-white bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500">
+                    <svg class="animate-spin -ml-1 mr-3 h-5 w-5 text-white hidden" id="query-spinner" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                        <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                        <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                    </svg>
+                    Ask
+                </button>
+            </div>
+        </div>
+
+        <!-- Query Response -->
+        <div id="query-response" class="hidden bg-white shadow rounded-lg p-6">
+            <h3 class="text-lg font-medium text-gray-900 mb-4">Response</h3>
+            <div id="query-response-content" class="prose max-w-none text-gray-700 whitespace-pre-wrap"></div>
+        </div>
+    </div>
+
+    <!-- Chat Mode -->
+    <div id="chat-mode" class="hidden space-y-6">
+        <div class="bg-white shadow rounded-lg overflow-hidden flex flex-col" style="height: 600px;">
+            <!-- Chat Header -->
+            <div class="bg-purple-600 px-6 py-4 flex items-center justify-between">
+                <h3 class="text-lg font-medium text-white">AI Chat Session</h3>
+                <button onclick="clearChat()" class="text-sm text-purple-100 hover:text-white">Clear History</button>
+            </div>
+
+            <!-- Chat Messages -->
+            <div id="chat-messages" class="flex-1 overflow-y-auto p-6 space-y-4 bg-gray-50">
+                <div class="text-center text-gray-500 text-sm">
+                    <p>Start a conversation by asking a question about your TW data.</p>
+                </div>
+            </div>
+
+            <!-- Chat Input -->
+            <div class="border-t border-gray-200 p-4 bg-white">
+                <div class="flex gap-2">
+                    <input type="text" id="chat-input" class="flex-1 shadow-sm focus:ring-purple-500 focus:border-purple-500 block w-full sm:text-sm border-gray-300 rounded-md" placeholder="Type your message..." onkeypress="if(event.key==='Enter') sendChat()">
+                    <button onclick="sendChat()" class="inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-md shadow-sm text-white bg-purple-600 hover:bg-purple-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-purple-500">
+                        <svg class="animate-spin -ml-1 mr-3 h-5 w-5 text-white hidden" id="chat-spinner" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                            <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                            <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                        </svg>
+                        Send
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    {% endif %}
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+    let currentMode = 'query';
+
+    function switchMode(mode) {
+        currentMode = mode;
+
+        // Update tabs
+        document.querySelectorAll('.mode-tab').forEach(tab => {
+            if (tab.dataset.mode === mode) {
+                tab.classList.remove('border-transparent', 'text-gray-500');
+                tab.classList.add('border-blue-500', 'text-blue-600');
+            } else {
+                tab.classList.remove('border-blue-500', 'text-blue-600');
+                tab.classList.add('border-transparent', 'text-gray-500');
+            }
+        });
+
+        // Show/hide content
+        if (mode === 'query') {
+            document.getElementById('query-mode').classList.remove('hidden');
+            document.getElementById('chat-mode').classList.add('hidden');
+        } else {
+            document.getElementById('query-mode').classList.add('hidden');
+            document.getElementById('chat-mode').classList.remove('hidden');
+        }
+    }
+
+    function setQuery(text) {
+        document.getElementById('query-input').value = text;
+        document.getElementById('query-input').focus();
+    }
+
+    async function submitQuery() {
+        const input = document.getElementById('query-input');
+        const query = input.value.trim();
+
+        if (!query) {
+            showToast('Please enter a question', 'error');
+            return;
+        }
+
+        const spinner = document.getElementById('query-spinner');
+        spinner.classList.remove('hidden');
+
+        try {
+            const data = await apiCall('/api/ai/query', {
+                method: 'POST',
+                body: JSON.stringify({ query })
+            });
+
+            document.getElementById('query-response').classList.remove('hidden');
+            document.getElementById('query-response-content').textContent = data.response;
+
+            showToast('Query completed', 'success');
+        } catch (error) {
+            showToast(error.message, 'error');
+        } finally {
+            spinner.classList.add('hidden');
+        }
+    }
+
+    async function sendChat() {
+        const input = document.getElementById('chat-input');
+        const message = input.value.trim();
+
+        if (!message) {
+            return;
+        }
+
+        // Add user message to chat
+        addChatMessage('user', message);
+        input.value = '';
+
+        const spinner = document.getElementById('chat-spinner');
+        spinner.classList.remove('hidden');
+
+        try {
+            const data = await apiCall('/api/ai/chat', {
+                method: 'POST',
+                body: JSON.stringify({ message, action: 'chat' })
+            });
+
+            // Add AI response to chat
+            addChatMessage('ai', data.response);
+        } catch (error) {
+            showToast(error.message, 'error');
+            addChatMessage('error', `Error: ${error.message}`);
+        } finally {
+            spinner.classList.add('hidden');
+        }
+    }
+
+    function addChatMessage(role, content) {
+        const messagesDiv = document.getElementById('chat-messages');
+
+        // Remove placeholder if present
+        const placeholder = messagesDiv.querySelector('.text-center');
+        if (placeholder) {
+            placeholder.remove();
+        }
+
+        const messageDiv = document.createElement('div');
+
+        if (role === 'user') {
+            messageDiv.className = 'flex justify-end';
+            messageDiv.innerHTML = `
+                <div class="max-w-3/4 bg-blue-600 text-white rounded-lg px-4 py-2">
+                    <p class="text-sm whitespace-pre-wrap">${escapeHtml(content)}</p>
+                </div>
+            `;
+        } else if (role === 'ai') {
+            messageDiv.className = 'flex justify-start';
+            messageDiv.innerHTML = `
+                <div class="max-w-3/4 bg-white border border-gray-200 rounded-lg px-4 py-2">
+                    <p class="text-sm text-gray-700 whitespace-pre-wrap">${escapeHtml(content)}</p>
+                </div>
+            `;
+        } else {
+            messageDiv.className = 'flex justify-center';
+            messageDiv.innerHTML = `
+                <div class="bg-red-50 border border-red-200 rounded-lg px-4 py-2">
+                    <p class="text-sm text-red-700">${escapeHtml(content)}</p>
+                </div>
+            `;
+        }
+
+        messagesDiv.appendChild(messageDiv);
+        messagesDiv.scrollTop = messagesDiv.scrollHeight;
+    }
+
+    async function clearChat() {
+        try {
+            await apiCall('/api/ai/chat', {
+                method: 'POST',
+                body: JSON.stringify({ action: 'clear' })
+            });
+
+            document.getElementById('chat-messages').innerHTML = `
+                <div class="text-center text-gray-500 text-sm">
+                    <p>Conversation history cleared. Start a new conversation!</p>
+                </div>
+            `;
+
+            showToast('Chat history cleared', 'success');
+        } catch (error) {
+            showToast(error.message, 'error');
+        }
+    }
+
+    function escapeHtml(text) {
+        const div = document.createElement('div');
+        div.textContent = text;
+        return div.innerHTML;
+    }
+</script>
+{% endblock %}
