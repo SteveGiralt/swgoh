@@ -326,12 +326,20 @@ def create_analyzer(
         raise ValueError(f"Failed to load TW logs from {data_file}")
 
     # Try to load guild data from standard location for participation info
-    guild_data_file = Path.home() / '.swgoh_data' / 'guild_data.json'
+    guild_data_file = Path(__file__).parent / 'data' / 'guild_data.json'
     if guild_data_file.exists():
         logger.info(f"Loading guild data from {guild_data_file} for participation tracking")
         context.load_guild_data(str(guild_data_file))
     else:
         logger.warning("Guild data not found - participation report will be limited to TW log data only")
+
+    # Try to load leaderboard data for accurate banner totals
+    leaderboard_file = Path(__file__).parent / 'data' / 'tw_leaderboard.json'
+    if leaderboard_file.exists():
+        logger.info(f"Loading leaderboard data from {leaderboard_file} for accurate banner totals")
+        context.load_leaderboard_data(str(leaderboard_file))
+    else:
+        logger.warning("Leaderboard data not found - banner totals will be calculated from TW logs")
 
     # Create analyzer
     analyzer = SWGOHAIAnalyzer(

@@ -61,7 +61,7 @@
         <div class="bg-white shadow rounded-lg mb-6 p-4">
             <div class="flex gap-4 items-center">
                 <div class="flex-1">
-                    <input type="text" id="search-input" class="shadow-sm focus:ring-blue-500 focus:border-blue-500 block w-full sm:text-sm border-gray-300 rounded-md" placeholder="Search by name or ally code..." oninput="filterRoster()">
+                    <input type="text" id="search-input" class="shadow-sm focus:ring-blue-500 focus:border-blue-500 block w-full sm:text-sm border-gray-300 rounded-md" placeholder="Search by name..." oninput="filterRoster()">
                 </div>
                 <div>
                     <select id="sort-select" class="shadow-sm focus:ring-blue-500 focus:border-blue-500 block w-full sm:text-sm border-gray-300 rounded-md" onchange="sortRoster()">
@@ -69,7 +69,6 @@
                         <option value="gp_asc">GP: Low to High</option>
                         <option value="name_asc">Name: A-Z</option>
                         <option value="name_desc">Name: Z-A</option>
-                        <option value="level_desc">Level: High to Low</option>
                     </select>
                 </div>
             </div>
@@ -83,8 +82,6 @@
                         <tr>
                             <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">#</th>
                             <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Player Name</th>
-                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Ally Code</th>
-                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Level</th>
                             <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Total GP</th>
                             <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Character GP</th>
                             <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Ship GP</th>
@@ -99,16 +96,10 @@
         </div>
 
         <!-- Roster Stats -->
-        <div class="mt-6 grid grid-cols-1 md:grid-cols-3 gap-4">
+        <div class="mt-6 grid grid-cols-1 md:grid-cols-2 gap-4">
             <div class="bg-white shadow rounded-lg p-6">
                 <h4 class="text-sm font-medium text-gray-500 mb-2">GP Distribution</h4>
                 <div id="gp-stats" class="space-y-2 text-sm text-gray-700">
-                    <!-- Populated by JavaScript -->
-                </div>
-            </div>
-            <div class="bg-white shadow rounded-lg p-6">
-                <h4 class="text-sm font-medium text-gray-500 mb-2">Member Levels</h4>
-                <div id="level-stats" class="space-y-2 text-sm text-gray-700">
                     <!-- Populated by JavaScript -->
                 </div>
             </div>
@@ -185,8 +176,6 @@
             row.innerHTML = `
                 <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">${index + 1}</td>
                 <td class="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900">${member.player_name}</td>
-                <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500 font-mono">${member.ally_code}</td>
-                <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">${member.player_level}</td>
                 <td class="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900">${formatNumber(member.galactic_power)}</td>
                 <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">${formatNumber(member.character_gp)}</td>
                 <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">${formatNumber(member.ship_gp)}</td>
@@ -204,8 +193,7 @@
         const searchTerm = document.getElementById('search-input').value.toLowerCase();
 
         filteredMembers = allMembers.filter(member => {
-            return member.player_name.toLowerCase().includes(searchTerm) ||
-                   member.ally_code.includes(searchTerm);
+            return member.player_name.toLowerCase().includes(searchTerm);
         });
 
         sortRoster();
@@ -224,8 +212,6 @@
                     return a.player_name.localeCompare(b.player_name);
                 case 'name_desc':
                     return b.player_name.localeCompare(a.player_name);
-                case 'level_desc':
-                    return b.player_level - a.player_level;
                 default:
                     return 0;
             }
@@ -250,22 +236,6 @@
             .map(([range, count]) => `
                 <div class="flex justify-between">
                     <span>${range}:</span>
-                    <span class="font-medium">${count}</span>
-                </div>
-            `).join('');
-
-        // Player Levels
-        const levels = {};
-        allMembers.forEach(m => {
-            levels[m.player_level] = (levels[m.player_level] || 0) + 1;
-        });
-
-        const levelStatsDiv = document.getElementById('level-stats');
-        levelStatsDiv.innerHTML = Object.entries(levels)
-            .sort(([a], [b]) => b - a)
-            .map(([level, count]) => `
-                <div class="flex justify-between">
-                    <span>Level ${level}:</span>
                     <span class="font-medium">${count}</span>
                 </div>
             `).join('');

@@ -163,6 +163,65 @@ class SWGOHAPIClient:
             logger.debug(f"Response text: {response.text}")
             raise
 
+    def get_tw(self, ally_code: str, enums: bool = False) -> Dict[str, Any]:
+        """
+        Get Territory War data.
+
+        Args:
+            ally_code: Player ally code (e.g., "859194332")
+            enums: Whether to return enum values
+
+        Returns:
+            Dictionary containing TW data
+        """
+        payload_data = {
+            "allyCode": ally_code,
+            "enums": enums
+        }
+
+        response = self._make_request("/tw", payload_data)
+
+        logger.info(f"Response status: {response.status_code}")
+
+        try:
+            data = response.json()
+            logger.info("Successfully retrieved TW data")
+            return data
+        except json.JSONDecodeError as e:
+            logger.error(f"Failed to parse JSON response: {e}")
+            logger.debug(f"Response text: {response.text}")
+            raise
+
+    def get_tw_leaderboard(self, ally_code: str, enums: bool = False) -> Dict[str, Any]:
+        """
+        Get Territory War leaderboard data including banners earned for
+        attack, defend, total and rogue actions.
+
+        Args:
+            ally_code: Player ally code (e.g., "859194332")
+            enums: Whether to return enum values
+
+        Returns:
+            Dictionary containing TW leaderboard data
+        """
+        payload_data = {
+            "allyCode": ally_code,
+            "enums": enums
+        }
+
+        response = self._make_request("/twleaderboard", payload_data)
+
+        logger.info(f"Response status: {response.status_code}")
+
+        try:
+            data = response.json()
+            logger.info("Successfully retrieved TW leaderboard")
+            return data
+        except json.JSONDecodeError as e:
+            logger.error(f"Failed to parse JSON response: {e}")
+            logger.debug(f"Response text: {response.text}")
+            raise
+
     def get_player(self, ally_code: str, enums: bool = False) -> Dict[str, Any]:
         """
         Get player profile, roster, and datacrons.

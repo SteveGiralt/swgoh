@@ -16,6 +16,28 @@ import pandas as pd
 
 logger = logging.getLogger(__name__)
 
+# Territory War zone ID to friendly name mapping
+# Based on Jakku TW map layout:
+#     T4    T3    T2    T1   (back row - fleets only in T3/T4)
+#        M2    M1            (middle row)
+#     B4    B3    B2    B1   (front row)
+TW_ZONE_MAP = {
+    'tw_jakku01_phase01_conflict01': 'T1',
+    'tw_jakku01_phase01_conflict02': 'B1',
+    'tw_jakku01_phase02_conflict01': 'T2',
+    'tw_jakku01_phase02_conflict02': 'B2',
+    'tw_jakku01_phase03_conflict01': 'T3',  # Fleets only
+    'tw_jakku01_phase03_conflict02': 'M1',
+    'tw_jakku01_phase03_conflict03': 'B3',
+    'tw_jakku01_phase04_conflict01': 'T4',  # Fleets only
+    'tw_jakku01_phase04_conflict02': 'M2',
+    'tw_jakku01_phase04_conflict03': 'B4',
+}
+
+def get_friendly_zone_name(zone_id: str) -> str:
+    """Convert a zone ID to a friendly name (e.g., 'T1', 'B3', 'M2')."""
+    return TW_ZONE_MAP.get(zone_id, zone_id)
+
 
 class SWGOHDataContext:
     """
@@ -38,6 +60,7 @@ class SWGOHDataContext:
         self.guild_name = guild_name
         self.tw_data = None
         self.guild_data = None
+        self.leaderboard_data = None
         self.player_data = {}
 
     def load_tw_logs(self, file_path: str) -> bool:
@@ -150,9 +173,13 @@ class SWGOHDataContext:
             # Determine result type
             # squadStatus: 3 = win (SQUAD_WIN event - attacker defeated defense)
             # squadStatus: 1 = hold (EMPTY event - defense held, attacker failed/forfeited)
-            # Note: squadStatus: 2 events are skipped (lock state indicators, not actual attacks)
-            # We cannot distinguish between "forfeit" and "loss" from the data - both are holds
+            # squadStatus: 2 = lock state indicator, NOT an actual attack - skip these
             squad_status = war_squad.get('squadStatus')
+
+            # Skip squadStatus 2 events - these are state updates, not actual attacks
+            # Each real attack generates both a result event AND a status 2 event
+            if squad_status == 2:
+                continue
 
             if is_win or squad_status == 3:
                 result_type = 'win'
@@ -179,13 +206,15 @@ class SWGOHDataContext:
             # Extract attack data
             # CRITICAL: authorId/authorName is the ATTACKER
             # warSquad.playerId/playerName is the DEFENDER
+            zone_id = zone_data.get('zoneId', '')
             attack_data = {
                 'attacker_id': info.get('authorId', ''),
                 'attacker_name': info.get('authorName', ''),
                 'defender_id': war_squad.get('playerId', ''),
                 'defender_name': war_squad.get('playerName', ''),
                 'defending_leader': defending_leader,
-                'zone_id': zone_data.get('zoneId', ''),
+                'zone_id': zone_id,
+                'zone': get_friendly_zone_name(zone_id),  # Friendly name (T1, B3, M2, etc.)
                 'attacking_guild_id': zone_data.get('guildId', ''),
                 'banners': banners,
                 'squad_power': war_squad.get('power', 0),
@@ -492,6 +521,7 @@ class SWGOHDataContext:
                         'player_name': info.get('authorName', ''),
                         'leader': defending_leader,
                         'power': war_squad.get('power', 0) if war_squad else 0,
+                        'is_fleet': is_fleet_deploy,
                     })
 
         # Get attack results (opponent attacks on us)
@@ -529,34 +559,65 @@ class SWGOHDataContext:
                             (opponent_df['defending_leader'] == leader)
                         ]
                         avg_power = squad_attacks['squad_power'].mean() if len(squad_attacks) > 0 else 0
+                        # Infer fleet from zone (T3/T4 are fleet-only zones)
+                        zone = squad_attacks['zone'].iloc[0] if len(squad_attacks) > 0 else ''
+                        is_fleet = zone in ('T3', 'T4')
 
                         deployments_df = pd.concat([deployments_df, pd.DataFrame([{
                             'player_id': '',
                             'player_name': defender,
                             'leader': leader,
                             'power': avg_power,
+                            'is_fleet': is_fleet,
                         }])], ignore_index=True)
         elif not opponent_df.empty:
             # No deployment events at all, infer everything from attacks
-            attacked_squads = opponent_df[['defender_name', 'defending_leader', 'squad_power']].copy()
+            attacked_squads = opponent_df[['defender_name', 'defending_leader', 'squad_power', 'zone']].copy()
             attacked_squads = attacked_squads.rename(columns={
                 'defender_name': 'player_name',
                 'defending_leader': 'leader',
                 'squad_power': 'power'
             })
-            # Get average power per unique squad
-            deployments_df = attacked_squads.groupby(['player_name', 'leader'], as_index=False)['power'].mean()
+            # Infer fleet from zone (T3/T4 are fleet-only zones)
+            attacked_squads['is_fleet'] = attacked_squads['zone'].isin(['T3', 'T4'])
+            # Get average power per unique squad (keep is_fleet from first occurrence)
+            deployments_df = attacked_squads.groupby(['player_name', 'leader'], as_index=False).agg({
+                'power': 'mean',
+                'is_fleet': 'first'
+            })
             deployments_df['player_id'] = ''
         else:
-            return []
+            deployments_df = pd.DataFrame(columns=['player_id', 'player_name', 'leader', 'power', 'is_fleet'])
+
+        # Get leaderboard banners if available (authoritative source for squad counts)
+        leaderboard_banners = self.get_leaderboard_banners() if self.leaderboard_data and self.guild_data else {}
 
         # Match deployments to attack results by defender_name and defending_leader
         # Count squads deployed per player
         player_stats_list = []
 
+        # Track which players we've processed from logs
+        processed_players = set()
+
         for player_name, player_group in deployments_df.groupby('player_name'):
-            squads_deployed = len(player_group)
-            avg_squad_power = player_group['power'].mean()
+            processed_players.add(player_name)
+            squads_from_logs = len(player_group)
+
+            # Use leaderboard as authoritative source for squad count if available
+            if player_name in leaderboard_banners:
+                lb_defense = leaderboard_banners[player_name]['defense']
+                # Estimate squads from defense banners (30 per squad, 34 per fleet)
+                # Use 30 as conservative estimate
+                squads_from_leaderboard = lb_defense // 30 if lb_defense > 0 else 0
+                # Use the higher of the two counts
+                squads_deployed = max(squads_from_logs, squads_from_leaderboard)
+            else:
+                squads_deployed = squads_from_logs
+            # Calculate separate averages for squads and fleets
+            squad_deployments = player_group[player_group['is_fleet'] == False] if 'is_fleet' in player_group.columns else player_group
+            fleet_deployments = player_group[player_group['is_fleet'] == True] if 'is_fleet' in player_group.columns else pd.DataFrame()
+            avg_squad_power = squad_deployments['power'].mean() if len(squad_deployments) > 0 else 0
+            avg_fleet_power = fleet_deployments['power'].mean() if len(fleet_deployments) > 0 else 0
 
             # Find attacks on this player's squads
             player_attacks = opponent_df[opponent_df['defender_name'] == player_name]
@@ -586,6 +647,7 @@ class SWGOHDataContext:
                 'player_name': player_name,
                 'squads_deployed': squads_deployed,
                 'avg_squad_power': avg_squad_power,
+                'avg_fleet_power': avg_fleet_power,
                 'total_attempts': total_attempts,
                 'wins': wins,
                 'holds': holds,
@@ -594,6 +656,25 @@ class SWGOHDataContext:
                 'banners_given_up': banners_given_up,
                 'avg_banners_given_up': avg_banners_given_up,
             })
+
+        # Add players from leaderboard who had defense banners but weren't in logs
+        # (all their squads were attacked AND cleared, leaving no trace in logs)
+        for player_name, lb_data in leaderboard_banners.items():
+            if player_name not in processed_players and lb_data['defense'] > 0:
+                squads_deployed = lb_data['defense'] // 30  # Conservative estimate
+                player_stats_list.append({
+                    'player_name': player_name,
+                    'squads_deployed': squads_deployed,
+                    'avg_squad_power': 0,
+                    'avg_fleet_power': 0,
+                    'total_attempts': 0,
+                    'wins': 0,
+                    'holds': 0,
+                    'win_rate': 0,
+                    'hold_rate': 0,
+                    'banners_given_up': 0,
+                    'avg_banners_given_up': 0,
+                })
 
         # Convert to DataFrame and sort by total holds (most valuable defenders)
         stats_df = pd.DataFrame(player_stats_list)
@@ -694,22 +775,25 @@ class SWGOHDataContext:
             for player_name in expected_roster:
                 all_players.add(player_name)
 
+        # Get leaderboard banners if available (authoritative source for totals)
+        leaderboard_banners = self.get_leaderboard_banners() if self.leaderboard_data else {}
+
         # Build participation report
         participation_list = []
 
         for player_name in all_players:
-            # Get offensive stats
+            # Get offensive stats from TW logs (for attack counts, wins, etc.)
             player_offense = offensive_stats[offensive_stats['player_name'] == player_name]
             if not player_offense.empty:
                 attacks = int(player_offense['attacks'].iloc[0])
-                offensive_banners = int(player_offense['total_banners'].iloc[0])
+                calculated_offensive_banners = int(player_offense['total_banners'].iloc[0])
                 wins = int(player_offense['wins'].iloc[0])
             else:
                 attacks = 0
-                offensive_banners = 0
+                calculated_offensive_banners = 0
                 wins = 0
 
-            # Get defensive stats
+            # Get defensive stats from TW logs (for squad counts, holds, etc.)
             if not defense_df.empty:
                 player_defense = defense_df[defense_df['player_name'] == player_name]
                 if not player_defense.empty:
@@ -722,15 +806,43 @@ class SWGOHDataContext:
                 squads_deployed = 0
                 defensive_holds = 0
 
-            # Calculate deployment banners
-            defensive_banners = 0
+            # Calculate deployment banners from logs (fallback if no leaderboard)
+            # NOTE: Deployment events are REMOVED from logs when a squad is attacked.
+            # So we must use squads_deployed (from defense_contributors which combines
+            # deployment events + attack data) as the source of truth for deployment count.
+            # We still use deployment_banners for squad/fleet distinction when available.
+            calculated_defensive_banners = 0
             if player_name in deployment_banners:
+                # Player has deployment events - use accurate squad/fleet breakdown
                 squads = deployment_banners[player_name]['squads']
                 fleets = deployment_banners[player_name]['fleets']
-                defensive_banners = (squads * 30) + (fleets * 34)
+                deployment_event_count = squads + fleets
+                calculated_defensive_banners = (squads * 30) + (fleets * 34)
 
-            # Total banners = offensive + defensive deployment bonuses
-            total_banners = offensive_banners + defensive_banners
+                # Check if some deployments were attacked (missing from deployment events)
+                # If squads_deployed > deployment_event_count, add the missing ones at 30 banners each
+                if squads_deployed > deployment_event_count:
+                    missing_deployments = squads_deployed - deployment_event_count
+                    calculated_defensive_banners += missing_deployments * 30
+            elif squads_deployed > 0:
+                # Player has no deployment events (all were attacked) - use squads_deployed
+                # Assume 30 banners each (squads) since we can't distinguish from fleets
+                calculated_defensive_banners = squads_deployed * 30
+
+            # Use leaderboard data if available (authoritative), otherwise use calculated values
+            if player_name in leaderboard_banners:
+                lb = leaderboard_banners[player_name]
+                offensive_banners = lb['attack']
+                defensive_banners = lb['defense']
+                total_banners = lb['total']
+                # Update squads_deployed estimate if leaderboard shows defense but logs don't
+                if defensive_banners > 0 and squads_deployed == 0:
+                    # Estimate based on 30 banners per squad (could be mix of squads/fleets)
+                    squads_deployed = defensive_banners // 30
+            else:
+                offensive_banners = calculated_offensive_banners
+                defensive_banners = calculated_defensive_banners
+                total_banners = offensive_banners + defensive_banners
 
             # Determine participation status
             participated_offense = attacks >= min_attacks
@@ -901,6 +1013,69 @@ class SWGOHDataContext:
         except Exception as e:
             logger.error(f"Failed to load guild data: {e}")
             return False
+
+    def load_leaderboard_data(self, file_path: str) -> bool:
+        """
+        Load TW leaderboard data from a JSON file.
+
+        Args:
+            file_path: Path to the TW leaderboard JSON file
+
+        Returns:
+            True if loaded successfully, False otherwise
+        """
+        try:
+            with open(file_path, 'r') as f:
+                self.leaderboard_data = json.load(f)
+            logger.info(f"Loaded leaderboard data from {file_path}")
+            return True
+        except Exception as e:
+            logger.error(f"Failed to load leaderboard data: {e}")
+            return False
+
+    def get_leaderboard_banners(self) -> Dict[str, Dict[str, int]]:
+        """
+        Get banner totals from leaderboard data, mapped to player names.
+
+        Returns:
+            Dictionary mapping player names to their banner totals:
+            {
+                'PlayerName': {
+                    'total': 100,
+                    'attack': 50,
+                    'defense': 50
+                }
+            }
+        """
+        if not self.leaderboard_data or not self.guild_data:
+            logger.warning("Leaderboard or guild data not loaded")
+            return {}
+
+        # Build member ID to name mapping from guild data
+        members = self.guild_data.get('events', {}).get('guild', {}).get('member', [])
+        id_to_name = {}
+        for member in members:
+            player_id = member.get('playerId', '')
+            player_name = member.get('playerName', '')
+            if player_id and player_name:
+                id_to_name[player_id] = player_name
+
+        # Extract banner data from leaderboard
+        data = self.leaderboard_data.get('data', {})
+        total_banners = {item['memberId']: item['banners'] for item in data.get('totalBanners', [])}
+        attack_banners = {item['memberId']: item['banners'] for item in data.get('attackBanners', [])}
+        defense_banners = {item['memberId']: item['banners'] for item in data.get('defenseBanners', [])}
+
+        # Map to player names
+        result = {}
+        for member_id, name in id_to_name.items():
+            result[name] = {
+                'total': total_banners.get(member_id, 0),
+                'attack': attack_banners.get(member_id, 0),
+                'defense': defense_banners.get(member_id, 0)
+            }
+
+        return result
 
     def get_guild_roster(self) -> List[str]:
         """

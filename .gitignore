@@ -43,6 +43,9 @@ env/
 *.json
 !.env.example
 
+# Data directory (cached API responses)
+data/
+
 # OS files
 .DS_Store
 Thumbs.db

@@ -1,5 +1,32 @@
 # Changelog
 
+## 2025-12-03 - TW Leaderboard Integration Fix
+
+### Fixed
+- **Participation Report Banner Accuracy**: Fixed participation reports showing incorrect banner totals
+  - Web UI, Menu System, and AI Analyzer now all load TW leaderboard data
+  - Banner totals now come from authoritative leaderboard data instead of calculated values
+  - Example: Talonia Karrde now correctly shows Defense=1322, Attack=36, Total=1358
+
+### Changed
+- **UI Label**: Renamed "Refresh TW Logs" button to "Refresh TW Data" to clarify it fetches both logs and leaderboard
+
+### Technical Details
+- `swgoh_web.py`: Added `context.load_leaderboard_data()` call in `get_report()` endpoint
+- `swgoh_menu.py`: Added leaderboard loading in `_ensure_tw_data_loaded()`
+- `swgoh_ai_analyzer.py`: Added leaderboard loading in `create_analyzer()` factory function
+- `templates/index.html`: Updated button label from "Refresh TW Logs" to "Refresh TW Data"
+
+### Data Flow
+The participation report now uses this data loading sequence:
+1. Load TW logs (attack/defense events)
+2. Load guild data (member roster)
+3. Load leaderboard data (authoritative banner totals)
+
+When leaderboard data is available, banner totals come from the API's official counts rather than being calculated from individual events.
+
+---
+
 ## 2025-11-05 - Web UI and AI Enhancements
 
 ### Added
@@ -16,7 +43,7 @@
   - Reports submenu
   - AI query and chat modes
   - Settings management
-  - Data caching in `~/.swgoh_data/`
+  - Data caching in `data/` directory (local to project, gitignored)
 
 ### Fixed
 - **AI Context - Participation Tracking**: Major improvements to AI participation analysis

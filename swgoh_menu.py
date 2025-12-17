@@ -37,12 +37,13 @@ class SWGOHMenu:
         self.guild_id = os.getenv('SWGOH_GUILD_ID', 'BQ4f8IJyRma4IWSSCurp4Q')
         self.ally_code = os.getenv('SWGOH_ALLY_CODE', '657146191')
 
-        # Data directory for cached files
-        self.data_dir = Path.home() / '.swgoh_data'
+        # Data directory for cached files (local to project)
+        self.data_dir = Path(__file__).parent / 'data'
         self.data_dir.mkdir(exist_ok=True)
 
         # Data files
         self.tw_logs_file = self.data_dir / 'tw_logs.json'
+        self.tw_leaderboard_file = self.data_dir / 'tw_leaderboard.json'
         self.guild_data_file = self.data_dir / 'guild_data.json'
         self.metadata_file = self.data_dir / 'metadata.json'
 
@@ -66,6 +67,7 @@ class SWGOHMenu:
 
         return {
             'tw_logs_last_refresh': None,
+            'tw_leaderboard_last_refresh': None,
             'guild_roster_last_refresh': None,
         }
 
@@ -118,8 +120,9 @@ class SWGOHMenu:
 
         # Show data status
         print("📊 DATA STATUS:")
-        print(f"   TW Logs:      Last refreshed: {self._format_timestamp(self.metadata.get('tw_logs_last_refresh'))}")
-        print(f"   Guild Roster: Last refreshed: {self._format_timestamp(self.metadata.get('guild_roster_last_refresh'))}")
+        print(f"   TW Logs:        Last refreshed: {self._format_timestamp(self.metadata.get('tw_logs_last_refresh'))}")
+        print(f"   TW Leaderboard: Last refreshed: {self._format_timestamp(self.metadata.get('tw_leaderboard_last_refresh'))}")
+        print(f"   Guild Roster:   Last refreshed: {self._format_timestamp(self.metadata.get('guild_roster_last_refresh'))}")
         print()
         print("-" * 80)
         print()
@@ -136,16 +139,19 @@ class SWGOHMenu:
         print("=" * 80)
 
     def refresh_tw_logs(self):
-        """Refresh TW logs from API."""
-        print("\n📥 Refreshing TW Logs...")
+        """Refresh TW logs and leaderboard from API."""
+        print("\n📥 Refreshing TW Data...")
         print(f"   Using ally code: {self.ally_code}")
 
         client = self._get_api_client()
         if not client:
             return False
 
+        success = True
+
+        # Fetch TW logs
         try:
-            # Fetch TW logs
+            print("   Fetching TW logs...")
             data = client.get_tw_logs(self.ally_code)
 
             # Save to file
@@ -154,15 +160,33 @@ class SWGOHMenu:
 
             # Update metadata
             self.metadata['tw_logs_last_refresh'] = datetime.now().isoformat()
-            self._save_metadata()
-
-            print(f"✅ TW Logs saved to: {self.tw_logs_file}")
-            return True
+            print(f"   ✅ TW Logs saved")
 
         except Exception as e:
             logger.error(f"Failed to refresh TW logs: {e}")
-            print(f"❌ Error: {e}")
-            return False
+            print(f"   ❌ TW Logs error: {e}")
+            success = False
+
+        # Fetch TW leaderboard
+        try:
+            print("   Fetching TW leaderboard...")
+            data = client.get_tw_leaderboard(self.ally_code)
+
+            # Save to file
+            with open(self.tw_leaderboard_file, 'w') as f:
+                json.dump(data, f, indent=2)
+
+            # Update metadata
+            self.metadata['tw_leaderboard_last_refresh'] = datetime.now().isoformat()
+            print(f"   ✅ TW Leaderboard saved")
+
+        except Exception as e:
+            logger.error(f"Failed to refresh TW leaderboard: {e}")
+            print(f"   ❌ TW Leaderboard error: {e}")
+            success = False
+
+        self._save_metadata()
+        return success
 
     def refresh_guild_roster(self):
         """Refresh guild roster from API."""
@@ -264,6 +288,10 @@ class SWGOHMenu:
             # Load guild data if available
             if self.guild_data_file.exists():
                 self.context.load_guild_data(str(self.guild_data_file))
+
+            # Load leaderboard data if available (for accurate banner totals)
+            if self.tw_leaderboard_file.exists():
+                self.context.load_leaderboard_data(str(self.tw_leaderboard_file))
 
         return True
 
@@ -447,14 +475,17 @@ class SWGOHMenu:
                 print(f"Total Players Who Deployed: {len(defense_contributors)}")
                 print(f"Total Squads Deployed: {sum(d['squads_deployed'] for d in defense_contributors)}\n")
 
-                print(f"{'Player Name':<25} | {'Squads':>6} | {'Avg Power':>9} | {'Attempts':>8} | {'Wins':>5} | {'Holds':>5} | {'Hold Rate':>9} | {'Banners Lost':>12}")
-                print("-" * 140)
+                print(f"{'Player Name':<25} | {'Squads':>6} | {'Avg Squad':>10} | {'Avg Fleet':>10} | {'Attempts':>8} | {'Wins':>5} | {'Holds':>5} | {'Hold Rate':>9} | {'Banners Lost':>12}")
+                print("-" * 155)
 
                 for defender in defense_contributors[:20]:  # Top 20
+                    avg_squad = f"{defender['avg_squad_power']:>10,.0f}" if defender.get('avg_squad_power') else "         -"
+                    avg_fleet = f"{defender['avg_fleet_power']:>10,.0f}" if defender.get('avg_fleet_power') else "         -"
                     print(
                         f"{defender['player_name']:<25} | "
                         f"{defender['squads_deployed']:>6} | "
-                        f"{defender['avg_squad_power']:>9,.0f} | "
+                        f"{avg_squad} | "
+                        f"{avg_fleet} | "
                         f"{defender['total_attempts']:>8} | "
                         f"{defender['wins']:>5} | "
                         f"{defender['holds']:>5} | "

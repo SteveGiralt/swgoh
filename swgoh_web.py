@@ -29,11 +29,12 @@ logger = logging.getLogger(__name__)
 app = Flask(__name__)
 app.secret_key = os.getenv('FLASK_SECRET_KEY', 'dev-secret-key-change-in-production')
 
-# Data directory
-DATA_DIR = Path.home() / '.swgoh_data'
+# Data directory (local to project)
+DATA_DIR = Path(__file__).parent / 'data'
 DATA_DIR.mkdir(exist_ok=True)
 
 TW_LOGS_FILE = DATA_DIR / 'tw_logs.json'
+TW_LEADERBOARD_FILE = DATA_DIR / 'tw_leaderboard.json'
 GUILD_DATA_FILE = DATA_DIR / 'guild_data.json'
 METADATA_FILE = DATA_DIR / 'metadata.json'
 
@@ -55,6 +56,7 @@ def load_metadata():
 
     return {
         'tw_logs_last_refresh': None,
+        'tw_leaderboard_last_refresh': None,
         'guild_roster_last_refresh': None,
     }
 
@@ -103,30 +105,48 @@ def index():
 
 @app.route('/api/refresh/tw-logs', methods=['POST'])
 def refresh_tw_logs():
-    """Refresh TW logs from API."""
+    """Refresh TW logs and leaderboard from API."""
     client = get_api_client()
     if not client:
         return jsonify({'success': False, 'error': 'API credentials not configured'}), 400
 
+    errors = []
+    metadata = load_metadata()
+
+    # Fetch TW logs
     try:
         data = client.get_tw_logs(ALLY_CODE)
-
         with open(TW_LOGS_FILE, 'w') as f:
             json.dump(data, f, indent=2)
-
-        metadata = load_metadata()
         metadata['tw_logs_last_refresh'] = datetime.now().isoformat()
-        save_metadata(metadata)
-
-        return jsonify({
-            'success': True,
-            'timestamp': format_timestamp(metadata['tw_logs_last_refresh']),
-            'message': 'TW logs refreshed successfully'
-        })
-
     except Exception as e:
         logger.error(f"Failed to refresh TW logs: {e}")
-        return jsonify({'success': False, 'error': str(e)}), 500
+        errors.append(f"TW logs: {e}")
+
+    # Fetch TW leaderboard
+    try:
+        data = client.get_tw_leaderboard(ALLY_CODE)
+        with open(TW_LEADERBOARD_FILE, 'w') as f:
+            json.dump(data, f, indent=2)
+        metadata['tw_leaderboard_last_refresh'] = datetime.now().isoformat()
+    except Exception as e:
+        logger.error(f"Failed to refresh TW leaderboard: {e}")
+        errors.append(f"TW leaderboard: {e}")
+
+    save_metadata(metadata)
+
+    if errors:
+        return jsonify({
+            'success': False,
+            'error': '; '.join(errors),
+            'timestamp': format_timestamp(metadata.get('tw_logs_last_refresh'))
+        }), 500
+
+    return jsonify({
+        'success': True,
+        'timestamp': format_timestamp(metadata['tw_logs_last_refresh']),
+        'message': 'TW data refreshed successfully'
+    })
 
 
 @app.route('/api/refresh/guild-roster', methods=['POST'])
@@ -197,6 +217,10 @@ def get_report(report_type):
         if GUILD_DATA_FILE.exists():
             context.load_guild_data(str(GUILD_DATA_FILE))
 
+        # Load leaderboard data if available (for accurate banner totals)
+        if TW_LEADERBOARD_FILE.exists():
+            context.load_leaderboard_data(str(TW_LEADERBOARD_FILE))
+
         if report_type == 'tw-summary':
             from swgoh_api_client import analyze_tw_logs, get_attack_summary
 
@@ -207,10 +231,70 @@ def get_report(report_type):
             our_summary = get_attack_summary(our_df, our_defeats)
             opponent_summary = get_attack_summary(opponent_df, opponent_defeats)
 
+            # Update attack banners from leaderboard (authoritative source)
+            if context.leaderboard_data and GUILD_DATA_FILE.exists():
+                context.load_guild_data(str(GUILD_DATA_FILE))
+                lb_banners = context.get_leaderboard_banners()
+                if lb_banners:
+                    import pandas as pd
+                    players_in_summary = set(our_summary['attacker_name'].tolist()) if not our_summary.empty else set()
+
+                    # Update existing players with leaderboard data
+                    if not our_summary.empty:
+                        for idx, row in our_summary.iterrows():
+                            player_name = row['attacker_name']
+                            if player_name in lb_banners:
+                                lb_attack = lb_banners[player_name]['attack']
+                                if lb_attack > row['total_banners']:
+                                    our_summary.at[idx, 'total_banners'] = lb_attack
+                                    # Recalculate avg_banners based on attacks count
+                                    attacks_str = row['attacks']
+                                    total_attacks = int(attacks_str.split('/')[1]) if '/' in attacks_str else int(attacks_str)
+                                    if total_attacks > 0:
+                                        our_summary.at[idx, 'avg_banners'] = round(lb_attack / total_attacks, 2)
+
+                    # Add players from leaderboard who aren't in logs
+                    new_rows = []
+                    for player_name, lb_data in lb_banners.items():
+                        if player_name not in players_in_summary and lb_data['attack'] > 0:
+                            new_rows.append({
+                                'attacker_id': '',
+                                'attacker_name': player_name,
+                                'attacks': '?',  # Unknown from logs
+                                'total_banners': lb_data['attack'],
+                                'avg_banners': 0,
+                                'avg_squad_power': 0
+                            })
+                    if new_rows:
+                        our_summary = pd.concat([our_summary, pd.DataFrame(new_rows)], ignore_index=True)
+
+                    # Re-sort by total banners
+                    our_summary = our_summary.sort_values('total_banners', ascending=False)
+
+            # Get guild info from leaderboard data (has both names and IDs)
+            our_guild_id = GUILD_ID
+            opponent_guild_id = None
+            if context.leaderboard_data:
+                home = context.leaderboard_data.get('homeGuildProfile', {})
+                away = context.leaderboard_data.get('awayGuildProfile', {})
+                # Determine which is our guild and which is opponent
+                if home.get('id') == GUILD_ID:
+                    our_guild_name = home.get('name', our_guild_name)
+                    opponent_guild_name = away.get('name', 'Opponent Guild')
+                    opponent_guild_id = away.get('id')
+                else:
+                    our_guild_name = away.get('name', our_guild_name)
+                    opponent_guild_name = home.get('name', 'Opponent Guild')
+                    opponent_guild_id = home.get('id')
+            elif not opponent_df.empty and 'guild_id' in opponent_df.columns:
+                # Fallback: extract opponent guild ID from attack data
+                opponent_guild_id = opponent_df['guild_id'].iloc[0]
+
             return jsonify({
                 'success': True,
                 'our_guild': {
                     'name': our_guild_name,
+                    'id': our_guild_id,
                     'total_attacks': len(our_df),
                     'unique_players': our_summary['attacker_name'].nunique() if not our_summary.empty else 0,
                     'total_banners': float(our_summary['total_banners'].sum()) if not our_summary.empty else 0,
@@ -218,6 +302,7 @@ def get_report(report_type):
                 },
                 'opponent_guild': {
                     'name': opponent_guild_name,
+                    'id': opponent_guild_id,
                     'total_attacks': len(opponent_df),
                     'unique_players': opponent_summary['attacker_name'].nunique() if not opponent_summary.empty else 0,
                     'total_banners': float(opponent_summary['total_banners'].sum()) if not opponent_summary.empty else 0,
@@ -243,7 +328,7 @@ def get_report(report_type):
 
             return jsonify({
                 'success': True,
-                'contributors': defense_contributors[:20],  # Top 20
+                'contributors': defense_contributors,  # Show all contributors
                 'total_players': len(defense_contributors),
                 'total_squads': sum(d['squads_deployed'] for d in defense_contributors)
             })
@@ -393,20 +478,33 @@ def get_roster():
         else:
             guild = {}
 
-        guild_name = guild.get('name', 'Unknown Guild')
-        guild_gp = guild.get('galacticPower', 0)
+        profile = guild.get('profile', {})
+        guild_name = profile.get('name', 'Unknown Guild')
+        guild_gp = profile.get('guildGalacticPower', 0)
         members = guild.get('member', [])
 
         # Process members
         roster_data = []
         for member in members:
+            # Convert GP values from strings to integers (API returns them as strings)
+            galactic_power = member.get('galacticPower', 0)
+            character_gp = member.get('characterGalacticPower', 0)
+            ship_gp = member.get('shipGalacticPower', 0)
+
+            # Handle both string and int values from API
+            if isinstance(galactic_power, str):
+                galactic_power = int(galactic_power) if galactic_power else 0
+            if isinstance(character_gp, str):
+                character_gp = int(character_gp) if character_gp else 0
+            if isinstance(ship_gp, str):
+                ship_gp = int(ship_gp) if ship_gp else 0
+
             roster_data.append({
                 'player_name': member.get('playerName', ''),
                 'player_level': member.get('playerLevel', 0),
-                'ally_code': member.get('playerId', ''),
-                'galactic_power': member.get('galacticPower', 0),
-                'character_gp': member.get('characterGalacticPower', 0),
-                'ship_gp': member.get('shipGalacticPower', 0),
+                'galactic_power': galactic_power,
+                'character_gp': character_gp,
+                'ship_gp': ship_gp,
                 'member_level': member.get('memberLevel', 0),
                 'member_level_name': get_member_level_name(member.get('memberLevel', 0)),
                 'guild_join_time': member.get('guildJoinTime', 0),
@@ -431,10 +529,14 @@ def get_roster():
 
 def get_member_level_name(level):
     """Get member level name from level number."""
+    # SWGOH API memberLevel values:
+    # 2 = Member
+    # 3 = Officer
+    # 4 = Leader (Guild Master)
     levels = {
-        1: 'Member',
-        2: 'Officer',
-        3: 'Leader'
+        2: 'Member',
+        3: 'Officer',
+        4: 'Leader'
     }
     return levels.get(level, 'Unknown')
 

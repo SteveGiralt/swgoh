@@ -80,8 +80,124 @@ except Exception as e:
 print("\n" + "="*50)
 print("All basic integration tests passed! ✓")
 print("="*50)
-print("\nNext steps:")
-print("1. Install dependencies: pip install -r requirements.txt")
-print("2. Set up API keys in .env file")
-print("3. Test with actual TW logs data")
-print("4. Integrate into swgoh_api_client.py CLI")
+
+# Test leaderboard integration
+print("\n" + "="*50)
+print("Testing TW Leaderboard Integration")
+print("="*50)
+
+DATA_DIR = Path(__file__).parent / 'data'
+TW_LOGS_FILE = DATA_DIR / 'tw_logs.json'
+TW_LEADERBOARD_FILE = DATA_DIR / 'tw_leaderboard.json'
+GUILD_DATA_FILE = DATA_DIR / 'guild_data.json'
+GUILD_ID = 'BQ4f8IJyRma4IWSSCurp4Q'
+
+def test_leaderboard_integration():
+    """Test that leaderboard data is being used for accurate banner totals."""
+    # Check required files exist
+    if not TW_LOGS_FILE.exists():
+        print(f"SKIP: TW logs file not found: {TW_LOGS_FILE}")
+        return None
+
+    if not GUILD_DATA_FILE.exists():
+        print(f"SKIP: Guild data file not found: {GUILD_DATA_FILE}")
+        return None
+
+    if not TW_LEADERBOARD_FILE.exists():
+        print(f"SKIP: Leaderboard file not found: {TW_LEADERBOARD_FILE}")
+        return None
+
+    print("✓ All data files found")
+
+    # Load data context
+    context = SWGOHDataContext(guild_id=GUILD_ID)
+
+    if not context.load_tw_logs(str(TW_LOGS_FILE)):
+        print("ERROR: Failed to load TW logs")
+        return False
+    print("✓ TW logs loaded")
+
+    if not context.load_guild_data(str(GUILD_DATA_FILE)):
+        print("ERROR: Failed to load guild data")
+        return False
+    print("✓ Guild data loaded")
+
+    if not context.load_leaderboard_data(str(TW_LEADERBOARD_FILE)):
+        print("ERROR: Failed to load leaderboard data")
+        return False
+    print("✓ Leaderboard data loaded")
+
+    # Get leaderboard banners
+    leaderboard_banners = context.get_leaderboard_banners()
+    print(f"✓ Leaderboard banners mapped for {len(leaderboard_banners)} players")
+
+    # Check Talonia Karrde specifically
+    print("\n--- Checking Talonia Karrde (expected: 1322 defense, 36 attack) ---")
+
+    if 'Talonia Karrde' in leaderboard_banners:
+        talonia = leaderboard_banners['Talonia Karrde']
+        print(f"  Leaderboard values:")
+        print(f"    Defense: {talonia['defense']}")
+        print(f"    Attack:  {talonia['attack']}")
+        print(f"    Total:   {talonia['total']}")
+
+        if talonia['defense'] == 1322 and talonia['attack'] == 36:
+            print("  ✓ Values match expected!")
+        else:
+            print("  ✗ Values do NOT match expected!")
+            return False
+    else:
+        print("  ERROR: Talonia Karrde not found in leaderboard data")
+        return False
+
+    # Get participation report
+    print("\n--- Checking participation report uses leaderboard data ---")
+
+    report = context.get_participation_report()
+    all_participants = report.get('all_participants', [])
+
+    # Find Talonia in participation report
+    talonia_report = None
+    for p in all_participants:
+        if p['player_name'] == 'Talonia Karrde':
+            talonia_report = p
+            break
+
+    if talonia_report:
+        print(f"  Participation report values:")
+        print(f"    Defensive Banners: {talonia_report['defensive_banners']}")
+        print(f"    Offensive Banners: {talonia_report['offensive_banners']}")
+        print(f"    Total Banners:     {talonia_report['total_banners']}")
+
+        if talonia_report['defensive_banners'] == 1322 and talonia_report['offensive_banners'] == 36:
+            print("  ✓ Participation report uses leaderboard data correctly!")
+        else:
+            print("  ✗ Participation report NOT using leaderboard data!")
+            return False
+    else:
+        print("  ERROR: Talonia Karrde not found in participation report")
+        return False
+
+    # Show top 5 participants
+    print("\n--- Top 5 Participants by Total Banners ---")
+    print(f"{'Player':<25} {'Defense':>10} {'Attack':>10} {'Total':>10}")
+    print("-" * 60)
+    for p in all_participants[:5]:
+        print(f"{p['player_name']:<25} {p['defensive_banners']:>10} {p['offensive_banners']:>10} {p['total_banners']:>10}")
+
+    return True
+
+
+# Run leaderboard test
+result = test_leaderboard_integration()
+if result is True:
+    print("\n✓ Leaderboard integration test PASSED")
+elif result is False:
+    print("\n✗ Leaderboard integration test FAILED")
+    sys.exit(1)
+else:
+    print("\n- Leaderboard integration test SKIPPED (no data files)")
+
+print("\n" + "="*50)
+print("All tests completed!")
+print("="*50)
