@@ -1,43 +1,438 @@
 <!DOCTYPE html>
-<html lang="en" class="h-full bg-gray-100">
+<html lang="en" class="h-full">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>{% block title %}SWGOH Data Analyzer{% endblock %}</title>
     <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;500;600;700;800;900&family=Rajdhani:wght@300;400;500;600;700&family=Share+Tech+Mono&display=swap" rel="stylesheet">
     <script>
         tailwind.config = {
             theme: {
                 extend: {
                     colors: {
-                        primary: '#1e40af',
-                        secondary: '#7c3aed',
-                    }
+                        space: {
+                            900: '#05060a',
+                            800: '#0a0c14',
+                            700: '#0f1219',
+                            600: '#161a24',
+                            500: '#1e232f',
+                        },
+                        swgold: {
+                            DEFAULT: '#FFE81F',
+                            dim: '#c9b616',
+                            bright: '#fff44f',
+                        },
+                        holo: {
+                            cyan: '#00d4ff',
+                            blue: '#0088ff',
+                            purple: '#8855ff',
+                        },
+                        imperial: {
+                            red: '#ff3344',
+                            dark: '#991122',
+                        },
+                        rebel: {
+                            orange: '#ff6b35',
+                            gold: '#ffaa00',
+                        },
+                    },
+                    fontFamily: {
+                        display: ['Orbitron', 'sans-serif'],
+                        body: ['Rajdhani', 'sans-serif'],
+                        mono: ['Share Tech Mono', 'monospace'],
+                    },
+                    animation: {
+                        'pulse-slow': 'pulse 3s cubic-bezier(0.4, 0, 0.6, 1) infinite',
+                        'scan': 'scan 8s linear infinite',
+                        'flicker': 'flicker 0.15s infinite',
+                        'glow': 'glow 2s ease-in-out infinite alternate',
+                    },
                 }
             }
         }
     </script>
+    <style>
+        /* Starfield background */
+        .starfield {
+            background:
+                radial-gradient(ellipse at bottom, #0a0c14 0%, #05060a 100%);
+            position: relative;
+        }
+
+        .starfield::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-image:
+                radial-gradient(2px 2px at 20px 30px, #ffffff, transparent),
+                radial-gradient(2px 2px at 40px 70px, rgba(255,255,255,0.8), transparent),
+                radial-gradient(1px 1px at 90px 40px, #ffffff, transparent),
+                radial-gradient(2px 2px at 160px 120px, rgba(255,255,255,0.9), transparent),
+                radial-gradient(1px 1px at 230px 80px, #ffffff, transparent),
+                radial-gradient(2px 2px at 300px 150px, rgba(255,255,255,0.7), transparent),
+                radial-gradient(1px 1px at 370px 50px, #ffffff, transparent),
+                radial-gradient(1px 1px at 450px 180px, rgba(255,255,255,0.8), transparent),
+                radial-gradient(2px 2px at 520px 90px, #ffffff, transparent),
+                radial-gradient(1px 1px at 600px 200px, rgba(255,255,255,0.6), transparent),
+                radial-gradient(2px 2px at 680px 30px, #ffffff, transparent),
+                radial-gradient(1px 1px at 750px 140px, rgba(255,255,255,0.9), transparent),
+                radial-gradient(1px 1px at 100px 200px, #00d4ff, transparent),
+                radial-gradient(1px 1px at 400px 100px, #FFE81F, transparent);
+            background-size: 800px 250px;
+            animation: stars 150s linear infinite;
+            pointer-events: none;
+            z-index: 0;
+            opacity: 0.6;
+        }
+
+        @keyframes stars {
+            from { transform: translateY(0); }
+            to { transform: translateY(-1000px); }
+        }
+
+        /* Holographic scan line effect */
+        .holo-scan::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 2px;
+            background: linear-gradient(90deg, transparent, #00d4ff, transparent);
+            animation: scan 4s ease-in-out infinite;
+            opacity: 0.5;
+            pointer-events: none;
+        }
+
+        @keyframes scan {
+            0%, 100% { top: 0; opacity: 0; }
+            10% { opacity: 0.5; }
+            50% { top: 100%; opacity: 0.5; }
+            60% { opacity: 0; }
+        }
+
+        /* Glow effects */
+        @keyframes glow {
+            from { filter: drop-shadow(0 0 2px currentColor); }
+            to { filter: drop-shadow(0 0 8px currentColor) drop-shadow(0 0 12px currentColor); }
+        }
+
+        .text-glow {
+            text-shadow: 0 0 10px currentColor, 0 0 20px currentColor, 0 0 40px currentColor;
+        }
+
+        .text-glow-subtle {
+            text-shadow: 0 0 5px currentColor, 0 0 10px currentColor;
+        }
+
+        /* Card styling */
+        .holo-card {
+            background: linear-gradient(135deg, rgba(15, 18, 25, 0.95) 0%, rgba(10, 12, 20, 0.98) 100%);
+            border: 1px solid rgba(0, 212, 255, 0.2);
+            box-shadow:
+                0 0 20px rgba(0, 212, 255, 0.05),
+                inset 0 1px 0 rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(10px);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .holo-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 1px;
+            background: linear-gradient(90deg, transparent, rgba(0, 212, 255, 0.5), transparent);
+        }
+
+        /* Imperial card variant */
+        .imperial-card {
+            background: linear-gradient(135deg, rgba(25, 12, 15, 0.95) 0%, rgba(15, 8, 10, 0.98) 100%);
+            border: 1px solid rgba(255, 51, 68, 0.2);
+            box-shadow: 0 0 20px rgba(255, 51, 68, 0.05);
+        }
+
+        .imperial-card::before {
+            background: linear-gradient(90deg, transparent, rgba(255, 51, 68, 0.5), transparent);
+        }
+
+        /* Rebel card variant */
+        .rebel-card {
+            background: linear-gradient(135deg, rgba(20, 18, 12, 0.95) 0%, rgba(12, 10, 8, 0.98) 100%);
+            border: 1px solid rgba(255, 170, 0, 0.2);
+            box-shadow: 0 0 20px rgba(255, 170, 0, 0.05);
+        }
+
+        .rebel-card::before {
+            background: linear-gradient(90deg, transparent, rgba(255, 170, 0, 0.5), transparent);
+        }
+
+        /* Button styling */
+        .btn-holo {
+            background: linear-gradient(135deg, rgba(0, 136, 255, 0.2) 0%, rgba(0, 212, 255, 0.1) 100%);
+            border: 1px solid rgba(0, 212, 255, 0.4);
+            color: #00d4ff;
+            font-family: 'Rajdhani', sans-serif;
+            font-weight: 600;
+            letter-spacing: 0.05em;
+            text-transform: uppercase;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .btn-holo::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(0, 212, 255, 0.2), transparent);
+            transition: left 0.5s ease;
+        }
+
+        .btn-holo:hover {
+            background: linear-gradient(135deg, rgba(0, 136, 255, 0.3) 0%, rgba(0, 212, 255, 0.2) 100%);
+            border-color: rgba(0, 212, 255, 0.6);
+            box-shadow: 0 0 20px rgba(0, 212, 255, 0.3), inset 0 0 20px rgba(0, 212, 255, 0.1);
+        }
+
+        .btn-holo:hover::before {
+            left: 100%;
+        }
+
+        .btn-gold {
+            background: linear-gradient(135deg, rgba(255, 232, 31, 0.2) 0%, rgba(201, 182, 22, 0.1) 100%);
+            border: 1px solid rgba(255, 232, 31, 0.4);
+            color: #FFE81F;
+        }
+
+        .btn-gold:hover {
+            background: linear-gradient(135deg, rgba(255, 232, 31, 0.3) 0%, rgba(201, 182, 22, 0.2) 100%);
+            border-color: rgba(255, 232, 31, 0.6);
+            box-shadow: 0 0 20px rgba(255, 232, 31, 0.3), inset 0 0 20px rgba(255, 232, 31, 0.1);
+        }
+
+        /* Table styling */
+        .holo-table {
+            border-collapse: separate;
+            border-spacing: 0;
+        }
+
+        .holo-table thead {
+            background: linear-gradient(180deg, rgba(0, 212, 255, 0.15) 0%, rgba(0, 136, 255, 0.05) 100%);
+        }
+
+        .holo-table th {
+            color: #00d4ff;
+            font-family: 'Rajdhani', sans-serif;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            font-size: 0.75rem;
+            border-bottom: 1px solid rgba(0, 212, 255, 0.3);
+        }
+
+        .holo-table tbody tr {
+            transition: all 0.2s ease;
+            border-bottom: 1px solid rgba(0, 212, 255, 0.1);
+        }
+
+        .holo-table tbody tr:hover {
+            background: rgba(0, 212, 255, 0.05);
+        }
+
+        .holo-table td {
+            font-family: 'Share Tech Mono', monospace;
+            color: rgba(255, 255, 255, 0.85);
+        }
+
+        /* Input styling */
+        .holo-input {
+            background: rgba(0, 0, 0, 0.4);
+            border: 1px solid rgba(0, 212, 255, 0.3);
+            color: #ffffff;
+            font-family: 'Share Tech Mono', monospace;
+            transition: all 0.3s ease;
+        }
+
+        .holo-input:focus {
+            border-color: rgba(0, 212, 255, 0.6);
+            box-shadow: 0 0 10px rgba(0, 212, 255, 0.2), inset 0 0 10px rgba(0, 212, 255, 0.05);
+            outline: none;
+        }
+
+        .holo-input::placeholder {
+            color: rgba(0, 212, 255, 0.4);
+        }
+
+        /* Badge styling */
+        .badge-holo {
+            background: rgba(0, 212, 255, 0.15);
+            border: 1px solid rgba(0, 212, 255, 0.3);
+            color: #00d4ff;
+            font-family: 'Rajdhani', sans-serif;
+            font-weight: 600;
+        }
+
+        .badge-gold {
+            background: rgba(255, 232, 31, 0.15);
+            border: 1px solid rgba(255, 232, 31, 0.3);
+            color: #FFE81F;
+        }
+
+        .badge-imperial {
+            background: rgba(255, 51, 68, 0.15);
+            border: 1px solid rgba(255, 51, 68, 0.3);
+            color: #ff3344;
+        }
+
+        .badge-success {
+            background: rgba(34, 197, 94, 0.15);
+            border: 1px solid rgba(34, 197, 94, 0.3);
+            color: #22c55e;
+        }
+
+        /* Corner decorations */
+        .corner-decoration {
+            position: relative;
+        }
+
+        .corner-decoration::before,
+        .corner-decoration::after {
+            content: '';
+            position: absolute;
+            width: 20px;
+            height: 20px;
+            border: 2px solid rgba(0, 212, 255, 0.3);
+        }
+
+        .corner-decoration::before {
+            top: -1px;
+            left: -1px;
+            border-right: none;
+            border-bottom: none;
+        }
+
+        .corner-decoration::after {
+            bottom: -1px;
+            right: -1px;
+            border-left: none;
+            border-top: none;
+        }
+
+        /* Scrollbar styling */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: rgba(0, 0, 0, 0.3);
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: rgba(0, 212, 255, 0.3);
+            border-radius: 4px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: rgba(0, 212, 255, 0.5);
+        }
+
+        /* Alert styling */
+        .alert-warning {
+            background: linear-gradient(135deg, rgba(255, 170, 0, 0.1) 0%, rgba(255, 107, 53, 0.05) 100%);
+            border: 1px solid rgba(255, 170, 0, 0.3);
+            border-left: 4px solid #ffaa00;
+        }
+
+        .alert-error {
+            background: linear-gradient(135deg, rgba(255, 51, 68, 0.1) 0%, rgba(153, 17, 34, 0.05) 100%);
+            border: 1px solid rgba(255, 51, 68, 0.3);
+            border-left: 4px solid #ff3344;
+        }
+
+        .alert-success {
+            background: linear-gradient(135deg, rgba(34, 197, 94, 0.1) 0%, rgba(22, 163, 74, 0.05) 100%);
+            border: 1px solid rgba(34, 197, 94, 0.3);
+            border-left: 4px solid #22c55e;
+        }
+
+        /* Navigation active indicator */
+        .nav-active {
+            position: relative;
+        }
+
+        .nav-active::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 60%;
+            height: 2px;
+            background: linear-gradient(90deg, transparent, #FFE81F, transparent);
+        }
+    </style>
     {% block extra_head %}{% endblock %}
 </head>
-<body class="h-full">
-    <div class="min-h-full">
+<body class="h-full starfield font-body text-white">
+    <div class="min-h-full relative z-10">
         <!-- Navigation -->
-        <nav class="bg-gray-800">
+        <nav class="bg-space-800/90 backdrop-blur-md border-b border-holo-cyan/20 sticky top-0 z-50">
             <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
                 <div class="flex h-16 items-center justify-between">
                     <div class="flex items-center">
-                        <div class="flex-shrink-0">
-                            <h1 class="text-white text-xl font-bold">⚔️ SWGOH Analyzer</h1>
-                        </div>
-                        <div class="hidden md:block">
-                            <div class="ml-10 flex items-baseline space-x-4">
-                                <a href="/" class="{% if request.path == '/' %}bg-gray-900 text-white{% else %}text-gray-300 hover:bg-gray-700 hover:text-white{% endif %} rounded-md px-3 py-2 text-sm font-medium">Dashboard</a>
-                                <a href="/roster" class="{% if request.path == '/roster' %}bg-gray-900 text-white{% else %}text-gray-300 hover:bg-gray-700 hover:text-white{% endif %} rounded-md px-3 py-2 text-sm font-medium">Roster</a>
-                                <a href="/reports" class="{% if request.path == '/reports' %}bg-gray-900 text-white{% else %}text-gray-300 hover:bg-gray-700 hover:text-white{% endif %} rounded-md px-3 py-2 text-sm font-medium">Reports</a>
-                                <a href="/ai-query" class="{% if request.path == '/ai-query' %}bg-gray-900 text-white{% else %}text-gray-300 hover:bg-gray-700 hover:text-white{% endif %} rounded-md px-3 py-2 text-sm font-medium">AI Query</a>
-                                <a href="/settings" class="{% if request.path == '/settings' %}bg-gray-900 text-white{% else %}text-gray-300 hover:bg-gray-700 hover:text-white{% endif %} rounded-md px-3 py-2 text-sm font-medium">Settings</a>
+                        <div class="flex-shrink-0 flex items-center gap-3">
+                            <!-- Stylized Logo -->
+                            <div class="relative">
+                                <svg width="40" height="40" viewBox="0 0 40 40" class="text-swgold">
+                                    <polygon points="20,2 38,38 2,38" fill="none" stroke="currentColor" stroke-width="2"/>
+                                    <polygon points="20,10 32,34 8,34" fill="none" stroke="currentColor" stroke-width="1" opacity="0.5"/>
+                                    <circle cx="20" cy="24" r="4" fill="currentColor"/>
+                                </svg>
+                            </div>
+                            <div>
+                                <h1 class="font-display text-xl font-bold tracking-wider text-swgold text-glow-subtle">
+                                    SWGOH ANALYZER
+                                </h1>
+                                <p class="text-[10px] text-holo-cyan/60 tracking-[0.3em] uppercase -mt-1">Tactical Command</p>
                             </div>
                         </div>
+                        <div class="hidden md:block">
+                            <div class="ml-10 flex items-baseline space-x-1">
+                                <a href="/" class="{% if request.path == '/' %}nav-active bg-holo-cyan/10 text-holo-cyan{% else %}text-gray-400 hover:text-holo-cyan hover:bg-holo-cyan/5{% endif %} rounded px-4 py-2 text-sm font-semibold tracking-wide transition-all duration-300 uppercase">
+                                    Dashboard
+                                </a>
+                                <a href="/roster" class="{% if request.path == '/roster' %}nav-active bg-holo-cyan/10 text-holo-cyan{% else %}text-gray-400 hover:text-holo-cyan hover:bg-holo-cyan/5{% endif %} rounded px-4 py-2 text-sm font-semibold tracking-wide transition-all duration-300 uppercase">
+                                    Roster
+                                </a>
+                                <a href="/reports" class="{% if request.path == '/reports' %}nav-active bg-holo-cyan/10 text-holo-cyan{% else %}text-gray-400 hover:text-holo-cyan hover:bg-holo-cyan/5{% endif %} rounded px-4 py-2 text-sm font-semibold tracking-wide transition-all duration-300 uppercase">
+                                    Reports
+                                </a>
+                                <a href="/ai-query" class="{% if request.path == '/ai-query' %}nav-active bg-holo-cyan/10 text-holo-cyan{% else %}text-gray-400 hover:text-holo-cyan hover:bg-holo-cyan/5{% endif %} rounded px-4 py-2 text-sm font-semibold tracking-wide transition-all duration-300 uppercase">
+                                    AI Query
+                                </a>
+                                <a href="/settings" class="{% if request.path == '/settings' %}nav-active bg-holo-cyan/10 text-holo-cyan{% else %}text-gray-400 hover:text-holo-cyan hover:bg-holo-cyan/5{% endif %} rounded px-4 py-2 text-sm font-semibold tracking-wide transition-all duration-300 uppercase">
+                                    Settings
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                    <!-- Status indicator -->
+                    <div class="hidden md:flex items-center gap-2 text-xs font-mono">
+                        <span class="w-2 h-2 rounded-full bg-green-500 animate-pulse"></span>
+                        <span class="text-green-400/80">SYSTEMS ONLINE</span>
                     </div>
                 </div>
             </div>
@@ -45,10 +440,19 @@
 
         <!-- Main Content -->
         <main>
-            <div class="mx-auto max-w-7xl py-6 sm:px-6 lg:px-8">
+            <div class="mx-auto max-w-7xl py-8 px-4 sm:px-6 lg:px-8">
                 {% block content %}{% endblock %}
             </div>
         </main>
+
+        <!-- Footer -->
+        <footer class="border-t border-holo-cyan/10 mt-12">
+            <div class="mx-auto max-w-7xl px-4 py-6 sm:px-6 lg:px-8">
+                <p class="text-center text-xs text-gray-600 font-mono tracking-wider">
+                    SWGOH DATA ANALYZER // TACTICAL OPERATIONS INTERFACE // v2.0
+                </p>
+            </div>
+        </footer>
     </div>
 
     <!-- Toast notifications -->
@@ -60,10 +464,23 @@
             const container = document.getElementById('toast-container');
             const toast = document.createElement('div');
 
-            const bgColor = type === 'success' ? 'bg-green-500' : type === 'error' ? 'bg-red-500' : 'bg-blue-500';
+            let bgClass, borderClass, textClass;
+            if (type === 'success') {
+                bgClass = 'bg-green-500/20';
+                borderClass = 'border-green-500/50';
+                textClass = 'text-green-400';
+            } else if (type === 'error') {
+                bgClass = 'bg-red-500/20';
+                borderClass = 'border-red-500/50';
+                textClass = 'text-red-400';
+            } else {
+                bgClass = 'bg-holo-cyan/20';
+                borderClass = 'border-holo-cyan/50';
+                textClass = 'text-holo-cyan';
+            }
 
-            toast.className = `${bgColor} text-white px-6 py-3 rounded-lg shadow-lg transform transition-all duration-300 translate-x-0`;
-            toast.textContent = message;
+            toast.className = `${bgClass} ${textClass} border ${borderClass} px-6 py-3 rounded backdrop-blur-sm font-mono text-sm transform transition-all duration-300 translate-x-0`;
+            toast.innerHTML = `<span class="mr-2">${type === 'success' ? '✓' : type === 'error' ? '✗' : '◈'}</span>${message}`;
 
             container.appendChild(toast);
 

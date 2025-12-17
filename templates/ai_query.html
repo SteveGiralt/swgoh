@@ -4,19 +4,26 @@
 
 {% block content %}
 <div class="px-4 sm:px-0">
-    <h2 class="text-3xl font-bold text-gray-900 mb-6">AI Query</h2>
+    <!-- Page Header -->
+    <div class="mb-8">
+        <h2 class="font-display text-3xl font-bold text-swgold tracking-wider text-glow-subtle">
+            AI INTELLIGENCE QUERY
+        </h2>
+        <p class="text-holo-cyan/60 font-mono text-sm mt-1 tracking-wide">// NATURAL LANGUAGE ANALYSIS SYSTEM</p>
+    </div>
 
     {% if no_data %}
-    <div class="bg-yellow-50 border-l-4 border-yellow-400 p-4 mb-6">
-        <div class="flex">
-            <div class="flex-shrink-0">
-                <svg class="h-5 w-5 text-yellow-400" viewBox="0 0 20 20" fill="currentColor">
+    <div class="alert-warning rounded-lg p-4 mb-6">
+        <div class="flex items-start gap-3">
+            <div class="flex-shrink-0 mt-0.5">
+                <svg class="h-5 w-5 text-rebel-gold" viewBox="0 0 20 20" fill="currentColor">
                     <path fill-rule="evenodd" d="M8.257 3.099c.765-1.36 2.722-1.36 3.486 0l5.58 9.92c.75 1.334-.213 2.98-1.742 2.98H4.42c-1.53 0-2.493-1.646-1.743-2.98l5.58-9.92zM11 13a1 1 0 11-2 0 1 1 0 012 0zm-1-8a1 1 0 00-1 1v3a1 1 0 002 0V6a1 1 0 00-1-1z" clip-rule="evenodd"/>
                 </svg>
             </div>
-            <div class="ml-3">
-                <p class="text-sm text-yellow-700">
-                    No TW logs found. Please <a href="/" class="font-medium underline">refresh data</a> first.
+            <div>
+                <p class="text-sm text-rebel-gold font-semibold mb-1">No TW Data Available</p>
+                <p class="text-sm text-rebel-gold/80">
+                    <a href="/" class="underline hover:text-rebel-gold">Return to Command Center</a> to refresh TW data.
                 </p>
             </div>
         </div>
@@ -24,14 +31,24 @@
     {% else %}
 
     <!-- Mode Tabs -->
-    <div class="bg-white shadow rounded-lg mb-6">
-        <div class="border-b border-gray-200">
-            <nav class="-mb-px flex space-x-8 px-6" aria-label="Tabs">
-                <button onclick="switchMode('query')" class="mode-tab border-blue-500 text-blue-600 whitespace-nowrap py-4 px-1 border-b-2 font-medium text-sm" data-mode="query">
-                    Single Query
+    <div class="holo-card rounded-lg mb-6 overflow-hidden">
+        <div class="border-b border-holo-cyan/20">
+            <nav class="flex" aria-label="Tabs">
+                <button onclick="switchMode('query')" class="mode-tab flex-1 py-4 px-6 text-center text-sm font-semibold tracking-wider uppercase transition-all duration-300 border-b-2 border-swgold text-swgold bg-swgold/5" data-mode="query">
+                    <span class="flex items-center justify-center gap-2">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8.228 9c.549-1.165 2.03-2 3.772-2 2.21 0 4 1.343 4 3 0 1.4-1.278 2.575-3.006 2.907-.542.104-.994.54-.994 1.093m0 3h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                        </svg>
+                        Single Query
+                    </span>
                 </button>
-                <button onclick="switchMode('chat')" class="mode-tab border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300 whitespace-nowrap py-4 px-1 border-b-2 font-medium text-sm" data-mode="chat">
-                    Chat Mode
+                <button onclick="switchMode('chat')" class="mode-tab flex-1 py-4 px-6 text-center text-sm font-semibold tracking-wider uppercase transition-all duration-300 border-b-2 border-transparent text-gray-500 hover:text-holo-purple hover:bg-holo-purple/5" data-mode="chat">
+                    <span class="flex items-center justify-center gap-2">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z"></path>
+                        </svg>
+                        Chat Mode
+                    </span>
                 </button>
             </nav>
         </div>
@@ -39,74 +56,120 @@
 
     <!-- Single Query Mode -->
     <div id="query-mode" class="space-y-6">
-        <div class="bg-white shadow rounded-lg p-6">
-            <h3 class="text-lg font-medium text-gray-900 mb-4">Ask a Question</h3>
-            <p class="text-sm text-gray-600 mb-4">Ask questions about your TW data using natural language.</p>
-
-            <!-- Example Questions -->
-            <div class="mb-4">
-                <p class="text-sm font-medium text-gray-700 mb-2">Example questions:</p>
-                <div class="flex flex-wrap gap-2">
-                    <button onclick="setQuery('Who was our top performer?')" class="inline-flex items-center px-3 py-1 border border-gray-300 shadow-sm text-xs font-medium rounded-md text-gray-700 bg-white hover:bg-gray-50">
-                        Who was our top performer?
-                    </button>
-                    <button onclick="setQuery('How many attacks did we make?')" class="inline-flex items-center px-3 py-1 border border-gray-300 shadow-sm text-xs font-medium rounded-md text-gray-700 bg-white hover:bg-gray-50">
-                        How many attacks did we make?
-                    </button>
-                    <button onclick="setQuery('Which leaders gave us the most trouble?')" class="inline-flex items-center px-3 py-1 border border-gray-300 shadow-sm text-xs font-medium rounded-md text-gray-700 bg-white hover:bg-gray-50">
-                        Which leaders gave us trouble?
-                    </button>
-                    <button onclick="setQuery('Analyze our attack efficiency')" class="inline-flex items-center px-3 py-1 border border-gray-300 shadow-sm text-xs font-medium rounded-md text-gray-700 bg-white hover:bg-gray-50">
-                        Analyze our efficiency
-                    </button>
+        <div class="holo-card rounded-lg overflow-hidden">
+            <div class="bg-gradient-to-r from-holo-blue/30 via-holo-cyan/20 to-holo-blue/30 px-6 py-4 border-b border-holo-cyan/20">
+                <div class="flex items-center gap-3">
+                    <div class="w-8 h-8 rounded border border-holo-cyan/40 flex items-center justify-center bg-holo-cyan/20">
+                        <svg class="w-4 h-4 text-holo-cyan" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8.228 9c.549-1.165 2.03-2 3.772-2 2.21 0 4 1.343 4 3 0 1.4-1.278 2.575-3.006 2.907-.542.104-.994.54-.994 1.093m0 3h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                        </svg>
+                    </div>
+                    <div>
+                        <h3 class="text-lg font-semibold text-white tracking-wide">Ask a Question</h3>
+                        <p class="text-xs text-holo-cyan/50 font-mono">NATURAL LANGUAGE QUERY</p>
+                    </div>
                 </div>
             </div>
 
-            <div class="flex gap-2">
-                <input type="text" id="query-input" class="flex-1 shadow-sm focus:ring-blue-500 focus:border-blue-500 block w-full sm:text-sm border-gray-300 rounded-md" placeholder="Enter your question..." onkeypress="if(event.key==='Enter') submitQuery()">
-                <button onclick="submitQuery()" class="inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-md shadow-sm text-white bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500">
-                    <svg class="animate-spin -ml-1 mr-3 h-5 w-5 text-white hidden" id="query-spinner" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
-                        <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
-                        <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
-                    </svg>
-                    Ask
-                </button>
+            <div class="p-6">
+                <p class="text-sm text-gray-400 mb-6">Ask questions about your TW data using natural language. The AI will analyze your combat logs and provide insights.</p>
+
+                <!-- Example Questions -->
+                <div class="mb-6">
+                    <p class="text-xs font-semibold text-holo-cyan uppercase tracking-wider mb-3">Example Queries:</p>
+                    <div class="flex flex-wrap gap-2">
+                        <button onclick="setQuery('Who was our top performer?')" class="btn-holo rounded px-3 py-1.5 text-xs">
+                            Who was our top performer?
+                        </button>
+                        <button onclick="setQuery('How many attacks did we make?')" class="btn-holo rounded px-3 py-1.5 text-xs">
+                            How many attacks did we make?
+                        </button>
+                        <button onclick="setQuery('Which leaders gave us the most trouble?')" class="btn-holo rounded px-3 py-1.5 text-xs">
+                            Which leaders gave us trouble?
+                        </button>
+                        <button onclick="setQuery('Analyze our attack efficiency')" class="btn-holo rounded px-3 py-1.5 text-xs">
+                            Analyze our efficiency
+                        </button>
+                    </div>
+                </div>
+
+                <div class="flex gap-3">
+                    <input type="text" id="query-input" class="holo-input flex-1 px-4 py-3 rounded text-sm" placeholder="Enter your question..." onkeypress="if(event.key==='Enter') submitQuery()">
+                    <button onclick="submitQuery()" class="btn-gold rounded px-6 py-3 text-sm font-semibold flex items-center gap-2">
+                        <svg class="animate-spin h-4 w-4 hidden" id="query-spinner" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                            <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                            <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                        </svg>
+                        <span>ANALYZE</span>
+                    </button>
+                </div>
             </div>
         </div>
 
         <!-- Query Response -->
-        <div id="query-response" class="hidden bg-white shadow rounded-lg p-6">
-            <h3 class="text-lg font-medium text-gray-900 mb-4">Response</h3>
-            <div id="query-response-content" class="prose max-w-none text-gray-700 whitespace-pre-wrap"></div>
+        <div id="query-response" class="hidden holo-card rounded-lg overflow-hidden">
+            <div class="bg-gradient-to-r from-swgold/20 via-swgold/10 to-swgold/20 px-6 py-4 border-b border-swgold/20">
+                <div class="flex items-center gap-3">
+                    <div class="w-8 h-8 rounded border border-swgold/40 flex items-center justify-center bg-swgold/20">
+                        <svg class="w-4 h-4 text-swgold" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                        </svg>
+                    </div>
+                    <div>
+                        <h3 class="text-lg font-semibold text-white tracking-wide">Analysis Response</h3>
+                        <p class="text-xs text-swgold/50 font-mono">AI INTELLIGENCE REPORT</p>
+                    </div>
+                </div>
+            </div>
+            <div class="p-6">
+                <div id="query-response-content" class="text-gray-300 font-mono text-sm leading-relaxed whitespace-pre-wrap"></div>
+            </div>
         </div>
     </div>
 
     <!-- Chat Mode -->
     <div id="chat-mode" class="hidden space-y-6">
-        <div class="bg-white shadow rounded-lg overflow-hidden flex flex-col" style="height: 600px;">
+        <div class="holo-card rounded-lg overflow-hidden flex flex-col" style="height: 600px;">
             <!-- Chat Header -->
-            <div class="bg-purple-600 px-6 py-4 flex items-center justify-between">
-                <h3 class="text-lg font-medium text-white">AI Chat Session</h3>
-                <button onclick="clearChat()" class="text-sm text-purple-100 hover:text-white">Clear History</button>
+            <div class="bg-gradient-to-r from-holo-purple/30 via-holo-purple/20 to-holo-purple/30 px-6 py-4 border-b border-holo-purple/30 flex items-center justify-between">
+                <div class="flex items-center gap-3">
+                    <div class="w-8 h-8 rounded border border-holo-purple/40 flex items-center justify-center bg-holo-purple/20">
+                        <svg class="w-4 h-4 text-holo-purple" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z"></path>
+                        </svg>
+                    </div>
+                    <div>
+                        <h3 class="text-lg font-semibold text-white tracking-wide">AI Chat Session</h3>
+                        <p class="text-xs text-holo-purple/50 font-mono">INTERACTIVE INTELLIGENCE</p>
+                    </div>
+                </div>
+                <button onclick="clearChat()" class="text-xs text-holo-purple hover:text-holo-purple/80 font-mono uppercase tracking-wider transition-colors">
+                    Clear History
+                </button>
             </div>
 
             <!-- Chat Messages -->
-            <div id="chat-messages" class="flex-1 overflow-y-auto p-6 space-y-4 bg-gray-50">
-                <div class="text-center text-gray-500 text-sm">
-                    <p>Start a conversation by asking a question about your TW data.</p>
+            <div id="chat-messages" class="flex-1 overflow-y-auto p-6 space-y-4 bg-space-900/50">
+                <div class="text-center py-8">
+                    <div class="w-16 h-16 mx-auto mb-4 rounded-full border border-holo-purple/30 flex items-center justify-center bg-holo-purple/10">
+                        <svg class="w-8 h-8 text-holo-purple/50" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z"></path>
+                        </svg>
+                    </div>
+                    <p class="text-gray-500 font-mono text-sm">Start a conversation by asking a question about your TW data.</p>
                 </div>
             </div>
 
             <!-- Chat Input -->
-            <div class="border-t border-gray-200 p-4 bg-white">
-                <div class="flex gap-2">
-                    <input type="text" id="chat-input" class="flex-1 shadow-sm focus:ring-purple-500 focus:border-purple-500 block w-full sm:text-sm border-gray-300 rounded-md" placeholder="Type your message..." onkeypress="if(event.key==='Enter') sendChat()">
-                    <button onclick="sendChat()" class="inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-md shadow-sm text-white bg-purple-600 hover:bg-purple-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-purple-500">
-                        <svg class="animate-spin -ml-1 mr-3 h-5 w-5 text-white hidden" id="chat-spinner" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+            <div class="border-t border-holo-purple/20 p-4 bg-space-800/50">
+                <div class="flex gap-3">
+                    <input type="text" id="chat-input" class="holo-input flex-1 px-4 py-3 rounded text-sm" placeholder="Type your message..." onkeypress="if(event.key==='Enter') sendChat()" style="border-color: rgba(136, 85, 255, 0.3);">
+                    <button onclick="sendChat()" class="rounded px-6 py-3 text-sm font-semibold flex items-center gap-2 transition-all" style="background: linear-gradient(135deg, rgba(136, 85, 255, 0.2) 0%, rgba(136, 85, 255, 0.1) 100%); border: 1px solid rgba(136, 85, 255, 0.4); color: #8855ff;">
+                        <svg class="animate-spin h-4 w-4 hidden" id="chat-spinner" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
                             <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
                             <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
                         </svg>
-                        Send
+                        <span>SEND</span>
                     </button>
                 </div>
             </div>
@@ -128,9 +191,16 @@
         document.querySelectorAll('.mode-tab').forEach(tab => {
             if (tab.dataset.mode === mode) {
                 tab.classList.remove('border-transparent', 'text-gray-500');
-                tab.classList.add('border-blue-500', 'text-blue-600');
+                if (mode === 'query') {
+                    tab.classList.add('border-swgold', 'text-swgold', 'bg-swgold/5');
+                    tab.classList.remove('border-holo-purple', 'text-holo-purple', 'bg-holo-purple/5');
+                } else {
+                    tab.classList.add('border-holo-purple', 'text-holo-purple', 'bg-holo-purple/5');
+                    tab.classList.remove('border-swgold', 'text-swgold', 'bg-swgold/5');
+                }
             } else {
-                tab.classList.remove('border-blue-500', 'text-blue-600');
+                tab.classList.remove('border-swgold', 'text-swgold', 'bg-swgold/5');
+                tab.classList.remove('border-holo-purple', 'text-holo-purple', 'bg-holo-purple/5');
                 tab.classList.add('border-transparent', 'text-gray-500');
             }
         });
@@ -224,22 +294,22 @@
         if (role === 'user') {
             messageDiv.className = 'flex justify-end';
             messageDiv.innerHTML = `
-                <div class="max-w-3/4 bg-blue-600 text-white rounded-lg px-4 py-2">
-                    <p class="text-sm whitespace-pre-wrap">${escapeHtml(content)}</p>
+                <div class="max-w-[75%] rounded-lg px-4 py-3" style="background: linear-gradient(135deg, rgba(0, 136, 255, 0.2) 0%, rgba(0, 212, 255, 0.1) 100%); border: 1px solid rgba(0, 212, 255, 0.3);">
+                    <p class="text-sm text-holo-cyan font-mono whitespace-pre-wrap">${escapeHtml(content)}</p>
                 </div>
             `;
         } else if (role === 'ai') {
             messageDiv.className = 'flex justify-start';
             messageDiv.innerHTML = `
-                <div class="max-w-3/4 bg-white border border-gray-200 rounded-lg px-4 py-2">
-                    <p class="text-sm text-gray-700 whitespace-pre-wrap">${escapeHtml(content)}</p>
+                <div class="max-w-[75%] rounded-lg px-4 py-3" style="background: linear-gradient(135deg, rgba(136, 85, 255, 0.15) 0%, rgba(136, 85, 255, 0.05) 100%); border: 1px solid rgba(136, 85, 255, 0.3);">
+                    <p class="text-sm text-gray-300 font-mono whitespace-pre-wrap">${escapeHtml(content)}</p>
                 </div>
             `;
         } else {
             messageDiv.className = 'flex justify-center';
             messageDiv.innerHTML = `
-                <div class="bg-red-50 border border-red-200 rounded-lg px-4 py-2">
-                    <p class="text-sm text-red-700">${escapeHtml(content)}</p>
+                <div class="rounded-lg px-4 py-3" style="background: rgba(255, 51, 68, 0.1); border: 1px solid rgba(255, 51, 68, 0.3);">
+                    <p class="text-sm text-imperial-red font-mono">${escapeHtml(content)}</p>
                 </div>
             `;
         }
@@ -256,8 +326,13 @@
             });
 
             document.getElementById('chat-messages').innerHTML = `
-                <div class="text-center text-gray-500 text-sm">
-                    <p>Conversation history cleared. Start a new conversation!</p>
+                <div class="text-center py-8">
+                    <div class="w-16 h-16 mx-auto mb-4 rounded-full border border-holo-purple/30 flex items-center justify-center bg-holo-purple/10">
+                        <svg class="w-8 h-8 text-holo-purple/50" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z"></path>
+                        </svg>
+                    </div>
+                    <p class="text-gray-500 font-mono text-sm">Conversation history cleared. Start a new conversation!</p>
                 </div>
             `;
 

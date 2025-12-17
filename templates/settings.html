@@ -4,119 +4,219 @@
 
 {% block content %}
 <div class="px-4 sm:px-0">
-    <h2 class="text-3xl font-bold text-gray-900 mb-6">Settings</h2>
+    <!-- Page Header -->
+    <div class="mb-8">
+        <h2 class="font-display text-3xl font-bold text-swgold tracking-wider text-glow-subtle">
+            SYSTEM SETTINGS
+        </h2>
+        <p class="text-holo-cyan/60 font-mono text-sm mt-1 tracking-wide">// CONFIGURATION INTERFACE</p>
+    </div>
 
     <!-- Configuration Display -->
-    <div class="bg-white shadow rounded-lg divide-y divide-gray-200">
-        <div class="p-6">
-            <h3 class="text-lg font-medium text-gray-900 mb-4">Current Configuration</h3>
-
-            <dl class="space-y-4">
-                <div class="flex justify-between items-center">
-                    <dt class="text-sm font-medium text-gray-500">Guild ID</dt>
-                    <dd class="text-sm text-gray-900 font-mono">{{ guild_id }}</dd>
-                </div>
-                <div class="flex justify-between items-center">
-                    <dt class="text-sm font-medium text-gray-500">Ally Code</dt>
-                    <dd class="text-sm text-gray-900 font-mono">{{ ally_code }}</dd>
-                </div>
-                <div class="flex justify-between items-center">
-                    <dt class="text-sm font-medium text-gray-500">AI Provider</dt>
-                    <dd class="text-sm text-gray-900">{{ ai_provider }}</dd>
-                </div>
-                <div class="flex justify-between items-center">
-                    <dt class="text-sm font-medium text-gray-500">Data Directory</dt>
-                    <dd class="text-sm text-gray-900 font-mono">{{ data_dir }}</dd>
-                </div>
-                <div class="flex justify-between items-center">
-                    <dt class="text-sm font-medium text-gray-500">API Status</dt>
-                    <dd>
-                        <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium {% if api_configured %}bg-green-100 text-green-800{% else %}bg-red-100 text-red-800{% endif %}">
-                            {% if api_configured %}✓ Configured{% else %}Not Configured{% endif %}
-                        </span>
-                    </dd>
-                </div>
-            </dl>
-        </div>
-
-        <div class="p-6">
-            <h3 class="text-lg font-medium text-gray-900 mb-4">Configuration Instructions</h3>
-
-            <div class="space-y-4 text-sm text-gray-600">
-                <p>To change these settings, edit your <code class="bg-gray-100 px-2 py-1 rounded">.env</code> file in the project directory:</p>
-
-                <div class="bg-gray-50 rounded-lg p-4 font-mono text-xs">
-                    <pre>SWGOH_API_KEY=your_api_key_here
-SWGOH_DISCORD_ID=your_discord_id_here
-SWGOH_GUILD_ID={{ guild_id }}
-SWGOH_ALLY_CODE={{ ally_code }}
-DEFAULT_AI_PROVIDER={{ ai_provider }}</pre>
-                </div>
-
-                <p class="mt-4">After updating the <code class="bg-gray-100 px-2 py-1 rounded">.env</code> file, restart the web server for changes to take effect.</p>
-            </div>
-        </div>
-
-        <div class="p-6">
-            <h3 class="text-lg font-medium text-gray-900 mb-4">Available AI Providers</h3>
-
-            <div class="space-y-3">
-                <div class="flex items-start">
-                    <div class="flex items-center h-5">
-                        <input id="openai" name="provider" type="radio" {% if ai_provider == 'openai' %}checked{% endif %} disabled class="focus:ring-blue-500 h-4 w-4 text-blue-600 border-gray-300">
-                    </div>
-                    <div class="ml-3 text-sm">
-                        <label for="openai" class="font-medium text-gray-700">OpenAI</label>
-                        <p class="text-gray-500">GPT-4 and GPT-3.5 models</p>
-                    </div>
-                </div>
-
-                <div class="flex items-start">
-                    <div class="flex items-center h-5">
-                        <input id="anthropic" name="provider" type="radio" {% if ai_provider == 'anthropic' %}checked{% endif %} disabled class="focus:ring-blue-500 h-4 w-4 text-blue-600 border-gray-300">
-                    </div>
-                    <div class="ml-3 text-sm">
-                        <label for="anthropic" class="font-medium text-gray-700">Anthropic</label>
-                        <p class="text-gray-500">Claude models (Opus, Sonnet, Haiku)</p>
-                    </div>
-                </div>
-
-                <div class="flex items-start">
-                    <div class="flex items-center h-5">
-                        <input id="google" name="provider" type="radio" {% if ai_provider == 'google' %}checked{% endif %} disabled class="focus:ring-blue-500 h-4 w-4 text-blue-600 border-gray-300">
-                    </div>
-                    <div class="ml-3 text-sm">
-                        <label for="google" class="font-medium text-gray-700">Google</label>
-                        <p class="text-gray-500">Gemini models</p>
-                    </div>
-                </div>
-            </div>
-
-            <p class="mt-4 text-sm text-gray-500">Set <code class="bg-gray-100 px-2 py-1 rounded">DEFAULT_AI_PROVIDER</code> in your .env file to change the provider.</p>
-        </div>
-
-        <div class="p-6">
-            <h3 class="text-lg font-medium text-gray-900 mb-4">System Information</h3>
-
-            <div class="bg-blue-50 border-l-4 border-blue-400 p-4 mb-4">
-                <div class="flex">
-                    <div class="flex-shrink-0">
-                        <svg class="h-5 w-5 text-blue-400" viewBox="0 0 20 20" fill="currentColor">
-                            <path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7-4a1 1 0 11-2 0 1 1 0 012 0zM9 9a1 1 0 000 2v3a1 1 0 001 1h1a1 1 0 100-2v-3a1 1 0 00-1-1H9z" clip-rule="evenodd"/>
+    <div class="space-y-6">
+        <!-- Current Configuration -->
+        <div class="holo-card rounded-lg overflow-hidden">
+            <div class="bg-gradient-to-r from-holo-blue/30 via-holo-cyan/20 to-holo-blue/30 px-6 py-4 border-b border-holo-cyan/20">
+                <div class="flex items-center gap-3">
+                    <div class="w-8 h-8 rounded border border-holo-cyan/40 flex items-center justify-center bg-holo-cyan/20">
+                        <svg class="w-4 h-4 text-holo-cyan" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"></path>
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path>
                         </svg>
                     </div>
-                    <div class="ml-3">
-                        <p class="text-sm text-blue-700">
-                            <strong>Web Interface:</strong> This web UI provides an alternative to the command-line menu system. Both interfaces share the same cached data stored in <code class="bg-blue-100 px-1 rounded">{{ data_dir }}</code>.
+                    <div>
+                        <h3 class="text-lg font-semibold text-white tracking-wide">Current Configuration</h3>
+                        <p class="text-xs text-holo-cyan/50 font-mono">ACTIVE PARAMETERS</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="p-6">
+                <dl class="space-y-4">
+                    <div class="flex justify-between items-center py-3 border-b border-holo-cyan/10">
+                        <dt class="text-sm font-semibold text-gray-400 uppercase tracking-wider">Guild ID</dt>
+                        <dd class="text-sm text-holo-cyan font-mono">{{ guild_id }}</dd>
+                    </div>
+                    <div class="flex justify-between items-center py-3 border-b border-holo-cyan/10">
+                        <dt class="text-sm font-semibold text-gray-400 uppercase tracking-wider">Ally Code</dt>
+                        <dd class="text-sm text-holo-cyan font-mono">{{ ally_code }}</dd>
+                    </div>
+                    <div class="flex justify-between items-center py-3 border-b border-holo-cyan/10">
+                        <dt class="text-sm font-semibold text-gray-400 uppercase tracking-wider">AI Provider</dt>
+                        <dd class="text-sm text-swgold font-semibold">{{ ai_provider }}</dd>
+                    </div>
+                    <div class="flex justify-between items-center py-3 border-b border-holo-cyan/10">
+                        <dt class="text-sm font-semibold text-gray-400 uppercase tracking-wider">Data Directory</dt>
+                        <dd class="text-sm text-holo-cyan font-mono">{{ data_dir }}</dd>
+                    </div>
+                    <div class="flex justify-between items-center py-3">
+                        <dt class="text-sm font-semibold text-gray-400 uppercase tracking-wider">API Status</dt>
+                        <dd>
+                            <span class="inline-flex items-center px-3 py-1 rounded text-xs font-semibold tracking-wider uppercase {% if api_configured %}badge-success{% else %}badge-imperial{% endif %}">
+                                {% if api_configured %}
+                                <span class="w-1.5 h-1.5 rounded-full bg-green-400 mr-2 animate-pulse"></span>
+                                CONFIGURED
+                                {% else %}
+                                <span class="w-1.5 h-1.5 rounded-full bg-red-400 mr-2"></span>
+                                NOT CONFIGURED
+                                {% endif %}
+                            </span>
+                        </dd>
+                    </div>
+                </dl>
+            </div>
+        </div>
+
+        <!-- Configuration Instructions -->
+        <div class="holo-card rounded-lg overflow-hidden">
+            <div class="bg-gradient-to-r from-rebel-gold/20 via-rebel-orange/10 to-rebel-gold/20 px-6 py-4 border-b border-rebel-gold/20">
+                <div class="flex items-center gap-3">
+                    <div class="w-8 h-8 rounded border border-rebel-gold/40 flex items-center justify-center bg-rebel-gold/20">
+                        <svg class="w-4 h-4 text-rebel-gold" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"></path>
+                        </svg>
+                    </div>
+                    <div>
+                        <h3 class="text-lg font-semibold text-white tracking-wide">Configuration Instructions</h3>
+                        <p class="text-xs text-rebel-gold/50 font-mono">HOW TO MODIFY SETTINGS</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="p-6 space-y-4">
+                <p class="text-sm text-gray-300">To change these settings, edit your <code class="bg-rebel-gold/20 px-2 py-1 rounded text-rebel-gold font-mono">.env</code> file in the project directory:</p>
+
+                <div class="bg-space-800/80 rounded-lg p-4 border border-holo-cyan/20">
+                    <pre class="font-mono text-xs text-holo-cyan overflow-x-auto"><span class="text-gray-500"># API Configuration</span>
+SWGOH_API_KEY=<span class="text-swgold">your_api_key_here</span>
+SWGOH_DISCORD_ID=<span class="text-swgold">your_discord_id_here</span>
+
+<span class="text-gray-500"># Guild Settings</span>
+SWGOH_GUILD_ID=<span class="text-swgold">{{ guild_id }}</span>
+SWGOH_ALLY_CODE=<span class="text-swgold">{{ ally_code }}</span>
+
+<span class="text-gray-500"># AI Provider</span>
+DEFAULT_AI_PROVIDER=<span class="text-swgold">{{ ai_provider }}</span></pre>
+                </div>
+
+                <div class="alert-warning rounded-lg p-4 mt-4">
+                    <div class="flex items-start gap-3">
+                        <svg class="w-5 h-5 text-rebel-gold flex-shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"></path>
+                        </svg>
+                        <p class="text-sm text-rebel-gold">After updating the <code class="bg-rebel-gold/20 px-1.5 py-0.5 rounded">.env</code> file, restart the web server for changes to take effect.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Available AI Providers -->
+        <div class="holo-card rounded-lg overflow-hidden">
+            <div class="px-6 py-4 border-b border-holo-cyan/20">
+                <div class="flex items-center gap-3">
+                    <div class="w-8 h-8 rounded border border-holo-purple/40 flex items-center justify-center bg-holo-purple/20">
+                        <svg class="w-4 h-4 text-holo-purple" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.75 17L9 20l-1 1h8l-1-1-.75-3M3 13h18M5 17h14a2 2 0 002-2V5a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"></path>
+                        </svg>
+                    </div>
+                    <div>
+                        <h3 class="text-lg font-semibold text-white tracking-wide">Available AI Providers</h3>
+                        <p class="text-xs text-holo-purple/50 font-mono">SUPPORTED SYSTEMS</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="p-6">
+                <div class="space-y-4">
+                    <div class="flex items-start p-4 rounded-lg border {% if ai_provider == 'openai' %}border-swgold/40 bg-swgold/5{% else %}border-holo-cyan/10 bg-space-800/30{% endif %}">
+                        <div class="flex items-center h-5 mt-0.5">
+                            <div class="w-4 h-4 rounded-full border-2 {% if ai_provider == 'openai' %}border-swgold bg-swgold{% else %}border-gray-600{% endif %} flex items-center justify-center">
+                                {% if ai_provider == 'openai' %}
+                                <div class="w-2 h-2 rounded-full bg-space-900"></div>
+                                {% endif %}
+                            </div>
+                        </div>
+                        <div class="ml-4">
+                            <label class="font-semibold {% if ai_provider == 'openai' %}text-swgold{% else %}text-gray-300{% endif %}">OpenAI</label>
+                            <p class="text-sm text-gray-500 font-mono">GPT-4 and GPT-3.5 models</p>
+                        </div>
+                    </div>
+
+                    <div class="flex items-start p-4 rounded-lg border {% if ai_provider == 'anthropic' %}border-swgold/40 bg-swgold/5{% else %}border-holo-cyan/10 bg-space-800/30{% endif %}">
+                        <div class="flex items-center h-5 mt-0.5">
+                            <div class="w-4 h-4 rounded-full border-2 {% if ai_provider == 'anthropic' %}border-swgold bg-swgold{% else %}border-gray-600{% endif %} flex items-center justify-center">
+                                {% if ai_provider == 'anthropic' %}
+                                <div class="w-2 h-2 rounded-full bg-space-900"></div>
+                                {% endif %}
+                            </div>
+                        </div>
+                        <div class="ml-4">
+                            <label class="font-semibold {% if ai_provider == 'anthropic' %}text-swgold{% else %}text-gray-300{% endif %}">Anthropic</label>
+                            <p class="text-sm text-gray-500 font-mono">Claude models (Opus, Sonnet, Haiku)</p>
+                        </div>
+                    </div>
+
+                    <div class="flex items-start p-4 rounded-lg border {% if ai_provider == 'google' %}border-swgold/40 bg-swgold/5{% else %}border-holo-cyan/10 bg-space-800/30{% endif %}">
+                        <div class="flex items-center h-5 mt-0.5">
+                            <div class="w-4 h-4 rounded-full border-2 {% if ai_provider == 'google' %}border-swgold bg-swgold{% else %}border-gray-600{% endif %} flex items-center justify-center">
+                                {% if ai_provider == 'google' %}
+                                <div class="w-2 h-2 rounded-full bg-space-900"></div>
+                                {% endif %}
+                            </div>
+                        </div>
+                        <div class="ml-4">
+                            <label class="font-semibold {% if ai_provider == 'google' %}text-swgold{% else %}text-gray-300{% endif %}">Google</label>
+                            <p class="text-sm text-gray-500 font-mono">Gemini models</p>
+                        </div>
+                    </div>
+                </div>
+
+                <p class="mt-6 text-sm text-gray-400">Set <code class="bg-holo-cyan/20 px-2 py-1 rounded text-holo-cyan font-mono">DEFAULT_AI_PROVIDER</code> in your .env file to change the provider.</p>
+            </div>
+        </div>
+
+        <!-- System Information -->
+        <div class="holo-card rounded-lg overflow-hidden">
+            <div class="px-6 py-4 border-b border-holo-cyan/20">
+                <div class="flex items-center gap-3">
+                    <div class="w-8 h-8 rounded border border-holo-cyan/40 flex items-center justify-center bg-holo-cyan/20">
+                        <svg class="w-4 h-4 text-holo-cyan" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                        </svg>
+                    </div>
+                    <div>
+                        <h3 class="text-lg font-semibold text-white tracking-wide">System Information</h3>
+                        <p class="text-xs text-holo-cyan/50 font-mono">ADDITIONAL RESOURCES</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="p-6">
+                <div class="bg-holo-cyan/5 border border-holo-cyan/20 rounded-lg p-4 mb-6">
+                    <div class="flex items-start gap-3">
+                        <svg class="w-5 h-5 text-holo-cyan flex-shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                        </svg>
+                        <p class="text-sm text-holo-cyan">
+                            <strong>Web Interface:</strong> This web UI provides an alternative to the command-line menu system. Both interfaces share the same cached data stored in <code class="bg-holo-cyan/20 px-1.5 py-0.5 rounded">{{ data_dir }}</code>.
                         </p>
                     </div>
                 </div>
-            </div>
 
-            <div class="space-y-2 text-sm text-gray-600">
-                <p><strong>Menu CLI:</strong> Run <code class="bg-gray-100 px-2 py-1 rounded">python swgoh_menu.py</code> for terminal-based interface</p>
-                <p><strong>Legacy CLI:</strong> Run <code class="bg-gray-100 px-2 py-1 rounded">python swgoh_api_client.py --help</code> for command-line options</p>
-                <p><strong>Documentation:</strong> See <code class="bg-gray-100 px-2 py-1 rounded">MENU_GUIDE.md</code> for detailed usage instructions</p>
+                <div class="space-y-3 text-sm">
+                    <div class="flex items-center gap-3 p-3 rounded bg-space-800/50 border border-holo-cyan/10">
+                        <span class="text-gray-400 font-semibold">Menu CLI:</span>
+                        <code class="bg-holo-cyan/20 px-2 py-1 rounded text-holo-cyan font-mono text-xs">python swgoh_menu.py</code>
+                    </div>
+                    <div class="flex items-center gap-3 p-3 rounded bg-space-800/50 border border-holo-cyan/10">
+                        <span class="text-gray-400 font-semibold">Legacy CLI:</span>
+                        <code class="bg-holo-cyan/20 px-2 py-1 rounded text-holo-cyan font-mono text-xs">python swgoh_api_client.py --help</code>
+                    </div>
+                    <div class="flex items-center gap-3 p-3 rounded bg-space-800/50 border border-holo-cyan/10">
+                        <span class="text-gray-400 font-semibold">Documentation:</span>
+                        <code class="bg-holo-cyan/20 px-2 py-1 rounded text-holo-cyan font-mono text-xs">MENU_GUIDE.md</code>
+                    </div>
+                </div>
             </div>
         </div>
     </div>

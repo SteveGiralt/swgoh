@@ -1,22 +1,29 @@
 {% extends "base.html" %}
 
-{% block title %}Reports - SWGOH Analyzer{% endblock %}
+{% block title %}TW Reports - SWGOH Analyzer{% endblock %}
 
 {% block content %}
 <div class="px-4 sm:px-0">
-    <h2 class="text-3xl font-bold text-gray-900 mb-6">Territory Wars Reports</h2>
+    <!-- Page Header -->
+    <div class="mb-8">
+        <h2 class="font-display text-3xl font-bold text-swgold tracking-wider text-glow-subtle">
+            TERRITORY WARS REPORTS
+        </h2>
+        <p class="text-holo-cyan/60 font-mono text-sm mt-1 tracking-wide">// COMBAT ANALYSIS DATABASE</p>
+    </div>
 
     {% if no_data %}
-    <div class="bg-yellow-50 border-l-4 border-yellow-400 p-4 mb-6">
-        <div class="flex">
-            <div class="flex-shrink-0">
-                <svg class="h-5 w-5 text-yellow-400" viewBox="0 0 20 20" fill="currentColor">
+    <div class="alert-warning rounded-lg p-4 mb-6">
+        <div class="flex items-start gap-3">
+            <div class="flex-shrink-0 mt-0.5">
+                <svg class="h-5 w-5 text-rebel-gold" viewBox="0 0 20 20" fill="currentColor">
                     <path fill-rule="evenodd" d="M8.257 3.099c.765-1.36 2.722-1.36 3.486 0l5.58 9.92c.75 1.334-.213 2.98-1.742 2.98H4.42c-1.53 0-2.493-1.646-1.743-2.98l5.58-9.92zM11 13a1 1 0 11-2 0 1 1 0 012 0zm-1-8a1 1 0 00-1 1v3a1 1 0 002 0V6a1 1 0 00-1-1z" clip-rule="evenodd"/>
                 </svg>
             </div>
-            <div class="ml-3">
-                <p class="text-sm text-yellow-700">
-                    No TW logs found. Please <a href="/" class="font-medium underline">refresh data</a> first.
+            <div>
+                <p class="text-sm text-rebel-gold font-semibold mb-1">No TW Data Available</p>
+                <p class="text-sm text-rebel-gold/80">
+                    <a href="/" class="underline hover:text-rebel-gold">Return to Command Center</a> to refresh TW data.
                 </p>
             </div>
         </div>
@@ -24,32 +31,54 @@
     {% else %}
 
     <!-- Report Tabs -->
-    <div class="bg-white shadow rounded-lg mb-6">
-        <div class="border-b border-gray-200">
-            <nav class="-mb-px flex space-x-8 px-6" aria-label="Tabs">
-                <button onclick="loadReport('tw-summary')" class="report-tab border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300 whitespace-nowrap py-4 px-1 border-b-2 font-medium text-sm" data-report="tw-summary">
-                    Attack Summary
+    <div class="holo-card rounded-lg mb-6 overflow-hidden">
+        <div class="border-b border-holo-cyan/20">
+            <nav class="flex" aria-label="Tabs">
+                <button onclick="loadReport('tw-summary')" class="report-tab flex-1 py-4 px-6 text-center text-sm font-semibold tracking-wider uppercase transition-all duration-300 border-b-2 border-transparent text-gray-500 hover:text-holo-cyan hover:bg-holo-cyan/5" data-report="tw-summary">
+                    <span class="flex items-center justify-center gap-2">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6"></path>
+                        </svg>
+                        Attack Summary
+                    </span>
                 </button>
-                <button onclick="loadReport('leader-stats')" class="report-tab border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300 whitespace-nowrap py-4 px-1 border-b-2 font-medium text-sm" data-report="leader-stats">
-                    Leader Stats
+                <button onclick="loadReport('leader-stats')" class="report-tab flex-1 py-4 px-6 text-center text-sm font-semibold tracking-wider uppercase transition-all duration-300 border-b-2 border-transparent text-gray-500 hover:text-holo-cyan hover:bg-holo-cyan/5" data-report="leader-stats">
+                    <span class="flex items-center justify-center gap-2">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4M7.835 4.697a3.42 3.42 0 001.946-.806 3.42 3.42 0 014.438 0 3.42 3.42 0 001.946.806 3.42 3.42 0 013.138 3.138 3.42 3.42 0 00.806 1.946 3.42 3.42 0 010 4.438 3.42 3.42 0 00-.806 1.946 3.42 3.42 0 01-3.138 3.138 3.42 3.42 0 00-1.946.806 3.42 3.42 0 01-4.438 0 3.42 3.42 0 00-1.946-.806 3.42 3.42 0 01-3.138-3.138 3.42 3.42 0 00-.806-1.946 3.42 3.42 0 010-4.438 3.42 3.42 0 00.806-1.946 3.42 3.42 0 013.138-3.138z"></path>
+                        </svg>
+                        Leader Stats
+                    </span>
                 </button>
-                <button onclick="loadReport('defense-stats')" class="report-tab border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300 whitespace-nowrap py-4 px-1 border-b-2 font-medium text-sm" data-report="defense-stats">
-                    Defense Stats
+                <button onclick="loadReport('defense-stats')" class="report-tab flex-1 py-4 px-6 text-center text-sm font-semibold tracking-wider uppercase transition-all duration-300 border-b-2 border-transparent text-gray-500 hover:text-holo-cyan hover:bg-holo-cyan/5" data-report="defense-stats">
+                    <span class="flex items-center justify-center gap-2">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"></path>
+                        </svg>
+                        Defense Stats
+                    </span>
                 </button>
-                <button onclick="loadReport('participation')" class="report-tab border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300 whitespace-nowrap py-4 px-1 border-b-2 font-medium text-sm" data-report="participation">
-                    Participation
+                <button onclick="loadReport('participation')" class="report-tab flex-1 py-4 px-6 text-center text-sm font-semibold tracking-wider uppercase transition-all duration-300 border-b-2 border-transparent text-gray-500 hover:text-holo-cyan hover:bg-holo-cyan/5" data-report="participation">
+                    <span class="flex items-center justify-center gap-2">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z"></path>
+                        </svg>
+                        Participation
+                    </span>
                 </button>
             </nav>
         </div>
     </div>
 
     <!-- Loading Indicator -->
-    <div id="loading" class="hidden text-center py-12">
-        <svg class="animate-spin h-12 w-12 text-blue-500 mx-auto" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
-            <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
-            <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
-        </svg>
-        <p class="mt-4 text-gray-600">Loading report...</p>
+    <div id="loading" class="hidden text-center py-16">
+        <div class="inline-block relative">
+            <svg class="animate-spin h-16 w-16 text-holo-cyan" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="2"></circle>
+                <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+            </svg>
+        </div>
+        <p class="mt-4 text-holo-cyan/60 font-mono text-sm tracking-wider">ANALYZING COMBAT DATA...</p>
     </div>
 
     <!-- Report Content -->
@@ -68,9 +97,9 @@
         document.querySelectorAll('.report-tab').forEach(tab => {
             if (tab.dataset.report === reportType) {
                 tab.classList.remove('border-transparent', 'text-gray-500');
-                tab.classList.add('border-blue-500', 'text-blue-600');
+                tab.classList.add('border-swgold', 'text-swgold', 'bg-swgold/5');
             } else {
-                tab.classList.remove('border-blue-500', 'text-blue-600');
+                tab.classList.remove('border-swgold', 'text-swgold', 'bg-swgold/5');
                 tab.classList.add('border-transparent', 'text-gray-500');
             }
         });
@@ -97,8 +126,8 @@
         } catch (error) {
             showToast(error.message, 'error');
             document.getElementById('report-content').innerHTML = `
-                <div class="bg-red-50 border-l-4 border-red-400 p-4">
-                    <p class="text-sm text-red-700">Error loading report: ${error.message}</p>
+                <div class="alert-error rounded-lg p-4">
+                    <p class="text-sm text-imperial-red font-mono">ERROR: ${error.message}</p>
                 </div>
             `;
         } finally {
@@ -106,10 +135,9 @@
         }
     }
 
-    function renderGuildLink(name, id, isWhite = true) {
+    function renderGuildLink(name, id, colorClass = 'text-white') {
         if (id) {
-            const textClass = isWhite ? 'text-white hover:text-blue-100' : 'text-blue-600 hover:text-blue-800';
-            return `<a href="https://swgoh.gg/g/${id}/" target="_blank" class="${textClass} underline">${name}</a>`;
+            return `<a href="https://swgoh.gg/g/${id}/" target="_blank" class="${colorClass} hover:opacity-80 underline decoration-dotted underline-offset-4">${name}</a>`;
         }
         return name;
     }
@@ -118,23 +146,33 @@
         const html = `
             <div class="space-y-6">
                 <!-- Our Guild -->
-                <div class="bg-white shadow rounded-lg overflow-hidden">
-                    <div class="bg-blue-600 px-6 py-4">
-                        <h3 class="text-xl font-bold text-white">${renderGuildLink(data.our_guild.name, data.our_guild.id, true)}</h3>
+                <div class="holo-card rounded-lg overflow-hidden">
+                    <div class="bg-gradient-to-r from-holo-blue/30 via-holo-cyan/20 to-holo-blue/30 px-6 py-5 border-b border-holo-cyan/30">
+                        <div class="flex items-center gap-3">
+                            <div class="w-10 h-10 rounded border border-holo-cyan/40 flex items-center justify-center bg-holo-cyan/20">
+                                <svg class="w-5 h-5 text-holo-cyan" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 3v4M3 5h4M6 17v4m-2-2h4m5-16l2.286 6.857L21 12l-5.714 2.143L13 21l-2.286-6.857L5 12l5.714-2.143L13 3z"></path>
+                                </svg>
+                            </div>
+                            <div>
+                                <h3 class="text-xl font-display font-bold text-white tracking-wide">${renderGuildLink(data.our_guild.name, data.our_guild.id, 'text-holo-cyan')}</h3>
+                                <p class="text-xs text-holo-cyan/60 font-mono">ALLIED FORCES</p>
+                            </div>
+                        </div>
                     </div>
-                    <div class="px-6 py-4">
+                    <div class="px-6 py-5">
                         <div class="grid grid-cols-3 gap-4 mb-6">
-                            <div class="bg-gray-50 p-4 rounded">
-                                <p class="text-sm text-gray-600">Total Attacks</p>
-                                <p class="text-2xl font-bold text-gray-900">${data.our_guild.total_attacks}</p>
+                            <div class="bg-space-800/50 p-4 rounded-lg border border-holo-cyan/10">
+                                <p class="text-xs text-holo-cyan/50 uppercase tracking-wider mb-1 font-mono">Total Attacks</p>
+                                <p class="text-2xl font-display font-bold text-white">${data.our_guild.total_attacks}</p>
                             </div>
-                            <div class="bg-gray-50 p-4 rounded">
-                                <p class="text-sm text-gray-600">Unique Players</p>
-                                <p class="text-2xl font-bold text-gray-900">${data.our_guild.unique_players}</p>
+                            <div class="bg-space-800/50 p-4 rounded-lg border border-holo-cyan/10">
+                                <p class="text-xs text-holo-cyan/50 uppercase tracking-wider mb-1 font-mono">Unique Players</p>
+                                <p class="text-2xl font-display font-bold text-holo-cyan">${data.our_guild.unique_players}</p>
                             </div>
-                            <div class="bg-gray-50 p-4 rounded">
-                                <p class="text-sm text-gray-600">Total Banners</p>
-                                <p class="text-2xl font-bold text-gray-900">${Math.round(data.our_guild.total_banners)}</p>
+                            <div class="bg-space-800/50 p-4 rounded-lg border border-holo-cyan/10">
+                                <p class="text-xs text-holo-cyan/50 uppercase tracking-wider mb-1 font-mono">Total Banners</p>
+                                <p class="text-2xl font-display font-bold text-swgold">${Math.round(data.our_guild.total_banners)}</p>
                             </div>
                         </div>
                         ${renderPlayerTable(data.our_guild.players)}
@@ -142,26 +180,36 @@
                 </div>
 
                 <!-- Opponent Guild -->
-                <div class="bg-white shadow rounded-lg overflow-hidden">
-                    <div class="bg-red-600 px-6 py-4">
-                        <h3 class="text-xl font-bold text-white">${renderGuildLink(data.opponent_guild.name, data.opponent_guild.id, true)}</h3>
-                    </div>
-                    <div class="px-6 py-4">
-                        <div class="grid grid-cols-3 gap-4 mb-6">
-                            <div class="bg-gray-50 p-4 rounded">
-                                <p class="text-sm text-gray-600">Total Attacks</p>
-                                <p class="text-2xl font-bold text-gray-900">${data.opponent_guild.total_attacks}</p>
+                <div class="imperial-card rounded-lg overflow-hidden">
+                    <div class="bg-gradient-to-r from-imperial-dark/50 via-imperial-red/20 to-imperial-dark/50 px-6 py-5 border-b border-imperial-red/30">
+                        <div class="flex items-center gap-3">
+                            <div class="w-10 h-10 rounded border border-imperial-red/40 flex items-center justify-center bg-imperial-red/20">
+                                <svg class="w-5 h-5 text-imperial-red" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"></path>
+                                </svg>
                             </div>
-                            <div class="bg-gray-50 p-4 rounded">
-                                <p class="text-sm text-gray-600">Unique Players</p>
-                                <p class="text-2xl font-bold text-gray-900">${data.opponent_guild.unique_players}</p>
-                            </div>
-                            <div class="bg-gray-50 p-4 rounded">
-                                <p class="text-sm text-gray-600">Total Banners</p>
-                                <p class="text-2xl font-bold text-gray-900">${Math.round(data.opponent_guild.total_banners)}</p>
+                            <div>
+                                <h3 class="text-xl font-display font-bold text-white tracking-wide">${renderGuildLink(data.opponent_guild.name, data.opponent_guild.id, 'text-imperial-red')}</h3>
+                                <p class="text-xs text-imperial-red/60 font-mono">ENEMY FORCES</p>
                             </div>
                         </div>
-                        ${renderPlayerTable(data.opponent_guild.players)}
+                    </div>
+                    <div class="px-6 py-5">
+                        <div class="grid grid-cols-3 gap-4 mb-6">
+                            <div class="bg-space-800/50 p-4 rounded-lg border border-imperial-red/10">
+                                <p class="text-xs text-imperial-red/50 uppercase tracking-wider mb-1 font-mono">Total Attacks</p>
+                                <p class="text-2xl font-display font-bold text-white">${data.opponent_guild.total_attacks}</p>
+                            </div>
+                            <div class="bg-space-800/50 p-4 rounded-lg border border-imperial-red/10">
+                                <p class="text-xs text-imperial-red/50 uppercase tracking-wider mb-1 font-mono">Unique Players</p>
+                                <p class="text-2xl font-display font-bold text-imperial-red">${data.opponent_guild.unique_players}</p>
+                            </div>
+                            <div class="bg-space-800/50 p-4 rounded-lg border border-imperial-red/10">
+                                <p class="text-xs text-imperial-red/50 uppercase tracking-wider mb-1 font-mono">Total Banners</p>
+                                <p class="text-2xl font-display font-bold text-imperial-red">${Math.round(data.opponent_guild.total_banners)}</p>
+                            </div>
+                        </div>
+                        ${renderPlayerTable(data.opponent_guild.players, 'imperial')}
                     </div>
                 </div>
             </div>
@@ -169,31 +217,35 @@
         document.getElementById('report-content').innerHTML = html;
     }
 
-    function renderPlayerTable(players) {
+    function renderPlayerTable(players, variant = 'holo') {
         if (!players || players.length === 0) {
-            return '<p class="text-gray-500">No data available</p>';
+            return '<p class="text-gray-500 font-mono text-sm">NO DATA AVAILABLE</p>';
         }
 
+        const borderColor = variant === 'imperial' ? 'border-imperial-red' : 'border-holo-cyan';
+        const headerBg = variant === 'imperial' ? 'bg-imperial-red/10' : 'bg-holo-cyan/10';
+        const headerText = variant === 'imperial' ? 'text-imperial-red' : 'text-holo-cyan';
+
         return `
-            <div class="overflow-x-auto">
-                <table class="min-w-full divide-y divide-gray-200">
-                    <thead class="bg-gray-50">
+            <div class="overflow-x-auto rounded-lg border ${borderColor}/20">
+                <table class="min-w-full holo-table">
+                    <thead class="${headerBg}">
                         <tr>
-                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Player</th>
-                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Attacks</th>
-                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Total Banners</th>
-                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Avg Banners</th>
-                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Avg Power</th>
+                            <th class="px-6 py-3 text-left text-xs font-semibold ${headerText} uppercase tracking-wider">Player</th>
+                            <th class="px-6 py-3 text-left text-xs font-semibold ${headerText} uppercase tracking-wider">Attacks</th>
+                            <th class="px-6 py-3 text-left text-xs font-semibold ${headerText} uppercase tracking-wider">Total Banners</th>
+                            <th class="px-6 py-3 text-left text-xs font-semibold ${headerText} uppercase tracking-wider">Avg Banners</th>
+                            <th class="px-6 py-3 text-left text-xs font-semibold ${headerText} uppercase tracking-wider">Avg Power</th>
                         </tr>
                     </thead>
-                    <tbody class="bg-white divide-y divide-gray-200">
+                    <tbody>
                         ${players.map(p => `
-                            <tr>
-                                <td class="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900">${p.attacker_name}</td>
-                                <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">${p.attacks}</td>
-                                <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">${Math.round(p.total_banners)}</td>
-                                <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">${p.avg_banners.toFixed(1)}</td>
-                                <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">${Math.round(p.avg_squad_power).toLocaleString()}</td>
+                            <tr class="border-b ${borderColor}/10 hover:bg-white/5">
+                                <td class="px-6 py-4 whitespace-nowrap text-sm font-medium text-white">${p.attacker_name}</td>
+                                <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-400 font-mono">${p.attacks}</td>
+                                <td class="px-6 py-4 whitespace-nowrap text-sm text-swgold font-mono font-bold">${Math.round(p.total_banners)}</td>
+                                <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-400 font-mono">${p.avg_banners.toFixed(1)}</td>
+                                <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-400 font-mono">${Math.round(p.avg_squad_power).toLocaleString()}</td>
                             </tr>
                         `).join('')}
                     </tbody>
@@ -206,24 +258,42 @@
         const html = `
             <div class="space-y-6">
                 <!-- Enemy Leaders -->
-                <div class="bg-white shadow rounded-lg overflow-hidden">
-                    <div class="bg-red-600 px-6 py-4">
-                        <h3 class="text-xl font-bold text-white">Enemy Defending Leaders We Attacked</h3>
-                        <p class="text-sm text-red-100 mt-1">Sorted by Hold Rate (higher = we struggled more)</p>
+                <div class="imperial-card rounded-lg overflow-hidden">
+                    <div class="bg-gradient-to-r from-imperial-dark/50 via-imperial-red/20 to-imperial-dark/50 px-6 py-5 border-b border-imperial-red/30">
+                        <div class="flex items-center gap-3">
+                            <div class="w-10 h-10 rounded border border-imperial-red/40 flex items-center justify-center bg-imperial-red/20">
+                                <svg class="w-5 h-5 text-imperial-red" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"></path>
+                                </svg>
+                            </div>
+                            <div>
+                                <h3 class="text-xl font-display font-bold text-white tracking-wide">Enemy Defending Leaders</h3>
+                                <p class="text-xs text-imperial-red/60 font-mono">SORTED BY HOLD RATE // HIGHER = MORE DIFFICULT</p>
+                            </div>
+                        </div>
                     </div>
-                    <div class="px-6 py-4">
-                        ${renderLeaderTable(data.enemy_leaders)}
+                    <div class="px-6 py-5">
+                        ${renderLeaderTable(data.enemy_leaders, 'imperial')}
                     </div>
                 </div>
 
                 <!-- Our Leaders -->
-                <div class="bg-white shadow rounded-lg overflow-hidden">
-                    <div class="bg-blue-600 px-6 py-4">
-                        <h3 class="text-xl font-bold text-white">Our Defending Leaders Opponent Attacked</h3>
-                        <p class="text-sm text-blue-100 mt-1">Sorted by Hold Rate (higher = our defense held better)</p>
+                <div class="holo-card rounded-lg overflow-hidden">
+                    <div class="bg-gradient-to-r from-holo-blue/30 via-holo-cyan/20 to-holo-blue/30 px-6 py-5 border-b border-holo-cyan/30">
+                        <div class="flex items-center gap-3">
+                            <div class="w-10 h-10 rounded border border-holo-cyan/40 flex items-center justify-center bg-holo-cyan/20">
+                                <svg class="w-5 h-5 text-holo-cyan" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"></path>
+                                </svg>
+                            </div>
+                            <div>
+                                <h3 class="text-xl font-display font-bold text-white tracking-wide">Our Defending Leaders</h3>
+                                <p class="text-xs text-holo-cyan/60 font-mono">SORTED BY HOLD RATE // HIGHER = STRONGER DEFENSE</p>
+                            </div>
+                        </div>
                     </div>
-                    <div class="px-6 py-4">
-                        ${renderLeaderTable(data.our_leaders)}
+                    <div class="px-6 py-5">
+                        ${renderLeaderTable(data.our_leaders, 'holo')}
                     </div>
                 </div>
             </div>
@@ -231,39 +301,43 @@
         document.getElementById('report-content').innerHTML = html;
     }
 
-    function renderLeaderTable(leaders) {
+    function renderLeaderTable(leaders, variant = 'holo') {
         if (!leaders || leaders.length === 0) {
-            return '<p class="text-gray-500">No data available</p>';
+            return '<p class="text-gray-500 font-mono text-sm">NO DATA AVAILABLE</p>';
         }
 
+        const borderColor = variant === 'imperial' ? 'border-imperial-red' : 'border-holo-cyan';
+        const headerBg = variant === 'imperial' ? 'bg-imperial-red/10' : 'bg-holo-cyan/10';
+        const headerText = variant === 'imperial' ? 'text-imperial-red' : 'text-holo-cyan';
+
         return `
-            <div class="overflow-x-auto">
-                <table class="min-w-full divide-y divide-gray-200">
-                    <thead class="bg-gray-50">
+            <div class="overflow-x-auto rounded-lg border ${borderColor}/20">
+                <table class="min-w-full holo-table">
+                    <thead class="${headerBg}">
                         <tr>
-                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Leader</th>
-                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Attempts</th>
-                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Wins</th>
-                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Holds</th>
-                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Win Rate</th>
-                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Hold Rate</th>
-                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Avg Banners</th>
+                            <th class="px-6 py-3 text-left text-xs font-semibold ${headerText} uppercase tracking-wider">Leader</th>
+                            <th class="px-6 py-3 text-left text-xs font-semibold ${headerText} uppercase tracking-wider">Attempts</th>
+                            <th class="px-6 py-3 text-left text-xs font-semibold ${headerText} uppercase tracking-wider">Wins</th>
+                            <th class="px-6 py-3 text-left text-xs font-semibold ${headerText} uppercase tracking-wider">Holds</th>
+                            <th class="px-6 py-3 text-left text-xs font-semibold ${headerText} uppercase tracking-wider">Win Rate</th>
+                            <th class="px-6 py-3 text-left text-xs font-semibold ${headerText} uppercase tracking-wider">Hold Rate</th>
+                            <th class="px-6 py-3 text-left text-xs font-semibold ${headerText} uppercase tracking-wider">Avg Banners</th>
                         </tr>
                     </thead>
-                    <tbody class="bg-white divide-y divide-gray-200">
+                    <tbody>
                         ${leaders.map(l => `
-                            <tr>
-                                <td class="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900">${l.leader}</td>
-                                <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">${l.total_attempts}</td>
-                                <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">${l.wins}</td>
-                                <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">${l.holds}</td>
-                                <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">${l.win_rate.toFixed(1)}%</td>
-                                <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                                    <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${l.hold_rate > 50 ? 'bg-red-100 text-red-800' : 'bg-green-100 text-green-800'}">
+                            <tr class="border-b ${borderColor}/10 hover:bg-white/5">
+                                <td class="px-6 py-4 whitespace-nowrap text-sm font-medium text-white">${l.leader}</td>
+                                <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-400 font-mono">${l.total_attempts}</td>
+                                <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-400 font-mono">${l.wins}</td>
+                                <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-400 font-mono">${l.holds}</td>
+                                <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-400 font-mono">${l.win_rate.toFixed(1)}%</td>
+                                <td class="px-6 py-4 whitespace-nowrap">
+                                    <span class="inline-flex items-center px-2.5 py-1 rounded text-xs font-semibold tracking-wide uppercase ${l.hold_rate > 50 ? 'badge-imperial' : 'badge-success'}">
                                         ${l.hold_rate.toFixed(1)}%
                                     </span>
                                 </td>
-                                <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">${l.avg_banners_on_wins.toFixed(1)}</td>
+                                <td class="px-6 py-4 whitespace-nowrap text-sm text-swgold font-mono font-bold">${l.avg_banners_on_wins.toFixed(1)}</td>
                             </tr>
                         `).join('')}
                     </tbody>
@@ -274,12 +348,33 @@
 
     function renderDefenseStats(data) {
         const html = `
-            <div class="bg-white shadow rounded-lg overflow-hidden">
-                <div class="bg-blue-600 px-6 py-4">
-                    <h3 class="text-xl font-bold text-white">Defense Contributors</h3>
-                    <p class="text-sm text-blue-100 mt-1">Total Players: ${data.total_players} | Total Squads: ${data.total_squads}</p>
+            <div class="holo-card rounded-lg overflow-hidden">
+                <div class="bg-gradient-to-r from-holo-blue/30 via-holo-cyan/20 to-holo-blue/30 px-6 py-5 border-b border-holo-cyan/30">
+                    <div class="flex items-center justify-between">
+                        <div class="flex items-center gap-3">
+                            <div class="w-10 h-10 rounded border border-holo-cyan/40 flex items-center justify-center bg-holo-cyan/20">
+                                <svg class="w-5 h-5 text-holo-cyan" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"></path>
+                                </svg>
+                            </div>
+                            <div>
+                                <h3 class="text-xl font-display font-bold text-white tracking-wide">Defense Contributors</h3>
+                                <p class="text-xs text-holo-cyan/60 font-mono">DEPLOYED FORCES ANALYSIS</p>
+                            </div>
+                        </div>
+                        <div class="flex gap-4">
+                            <div class="text-right">
+                                <p class="text-xs text-holo-cyan/50 uppercase tracking-wider font-mono">Total Players</p>
+                                <p class="text-xl font-display font-bold text-holo-cyan">${data.total_players}</p>
+                            </div>
+                            <div class="text-right">
+                                <p class="text-xs text-holo-cyan/50 uppercase tracking-wider font-mono">Total Squads</p>
+                                <p class="text-xl font-display font-bold text-swgold">${data.total_squads}</p>
+                            </div>
+                        </div>
+                    </div>
                 </div>
-                <div class="px-6 py-4">
+                <div class="px-6 py-5">
                     ${renderDefenseTable(data.contributors)}
                 </div>
             </div>
@@ -289,35 +384,39 @@
 
     function renderDefenseTable(contributors) {
         if (!contributors || contributors.length === 0) {
-            return '<p class="text-gray-500">No data available</p>';
+            return '<p class="text-gray-500 font-mono text-sm">NO DATA AVAILABLE</p>';
         }
 
         return `
-            <div class="overflow-x-auto">
-                <table class="min-w-full divide-y divide-gray-200">
-                    <thead class="bg-gray-50">
+            <div class="overflow-x-auto rounded-lg border border-holo-cyan/20">
+                <table class="min-w-full holo-table">
+                    <thead class="bg-holo-cyan/10">
                         <tr>
-                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Player</th>
-                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Squads</th>
-                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Avg Squad GP</th>
-                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Avg Fleet GP</th>
-                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Attempts</th>
-                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Holds</th>
-                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Hold Rate</th>
-                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Banners Lost</th>
+                            <th class="px-6 py-3 text-left text-xs font-semibold text-holo-cyan uppercase tracking-wider">Player</th>
+                            <th class="px-6 py-3 text-left text-xs font-semibold text-holo-cyan uppercase tracking-wider">Squads</th>
+                            <th class="px-6 py-3 text-left text-xs font-semibold text-holo-cyan uppercase tracking-wider">Avg Squad GP</th>
+                            <th class="px-6 py-3 text-left text-xs font-semibold text-holo-cyan uppercase tracking-wider">Avg Fleet GP</th>
+                            <th class="px-6 py-3 text-left text-xs font-semibold text-holo-cyan uppercase tracking-wider">Attempts</th>
+                            <th class="px-6 py-3 text-left text-xs font-semibold text-holo-cyan uppercase tracking-wider">Holds</th>
+                            <th class="px-6 py-3 text-left text-xs font-semibold text-holo-cyan uppercase tracking-wider">Hold Rate</th>
+                            <th class="px-6 py-3 text-left text-xs font-semibold text-holo-cyan uppercase tracking-wider">Banners Lost</th>
                         </tr>
                     </thead>
-                    <tbody class="bg-white divide-y divide-gray-200">
+                    <tbody>
                         ${contributors.map(c => `
-                            <tr>
-                                <td class="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900">${c.player_name}</td>
-                                <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">${c.squads_deployed}</td>
-                                <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">${c.avg_squad_power ? Math.round(c.avg_squad_power).toLocaleString() : '-'}</td>
-                                <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">${c.avg_fleet_power ? Math.round(c.avg_fleet_power).toLocaleString() : '-'}</td>
-                                <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">${c.total_attempts}</td>
-                                <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">${c.holds}</td>
-                                <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">${c.hold_rate.toFixed(1)}%</td>
-                                <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">${c.banners_given_up}</td>
+                            <tr class="border-b border-holo-cyan/10 hover:bg-white/5">
+                                <td class="px-6 py-4 whitespace-nowrap text-sm font-medium text-white">${c.player_name}</td>
+                                <td class="px-6 py-4 whitespace-nowrap text-sm text-holo-cyan font-mono font-bold">${c.squads_deployed}</td>
+                                <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-400 font-mono">${c.avg_squad_power ? Math.round(c.avg_squad_power).toLocaleString() : '-'}</td>
+                                <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-400 font-mono">${c.avg_fleet_power ? Math.round(c.avg_fleet_power).toLocaleString() : '-'}</td>
+                                <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-400 font-mono">${c.total_attempts}</td>
+                                <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-400 font-mono">${c.holds}</td>
+                                <td class="px-6 py-4 whitespace-nowrap">
+                                    <span class="inline-flex items-center px-2.5 py-1 rounded text-xs font-semibold tracking-wide uppercase ${c.hold_rate >= 50 ? 'badge-success' : c.hold_rate >= 25 ? 'badge-gold' : 'badge-imperial'}">
+                                        ${c.hold_rate.toFixed(1)}%
+                                    </span>
+                                </td>
+                                <td class="px-6 py-4 whitespace-nowrap text-sm text-imperial-red font-mono">${c.banners_given_up}</td>
                             </tr>
                         `).join('')}
                     </tbody>
@@ -331,54 +430,104 @@
             <div class="space-y-6">
                 <!-- Summary Stats -->
                 <div class="grid grid-cols-3 gap-4">
-                    <div class="bg-white shadow rounded-lg p-6">
-                        <p class="text-sm text-gray-600">Total Players</p>
-                        <p class="text-3xl font-bold text-gray-900">${data.total_players}</p>
+                    <div class="holo-card rounded-lg p-6">
+                        <p class="text-xs text-holo-cyan/50 uppercase tracking-wider mb-2 font-mono">Total Players</p>
+                        <p class="text-4xl font-display font-bold text-white">${data.total_players}</p>
                     </div>
-                    <div class="bg-white shadow rounded-lg p-6">
-                        <p class="text-sm text-gray-600">Players Who Attacked</p>
-                        <p class="text-3xl font-bold text-gray-900">${data.players_who_attacked}</p>
+                    <div class="holo-card rounded-lg p-6">
+                        <p class="text-xs text-holo-cyan/50 uppercase tracking-wider mb-2 font-mono">Players Attacked</p>
+                        <p class="text-4xl font-display font-bold text-holo-cyan">${data.players_who_attacked}</p>
                     </div>
-                    <div class="bg-white shadow rounded-lg p-6">
-                        <p class="text-sm text-gray-600">Players Who Defended</p>
-                        <p class="text-3xl font-bold text-gray-900">${data.players_who_defended}</p>
+                    <div class="holo-card rounded-lg p-6">
+                        <p class="text-xs text-holo-cyan/50 uppercase tracking-wider mb-2 font-mono">Players Defended</p>
+                        <p class="text-4xl font-display font-bold text-swgold">${data.players_who_defended}</p>
                     </div>
                 </div>
 
                 <!-- Underperformers -->
                 ${data.underperformers && data.underperformers.length > 0 ? `
-                <div class="bg-white shadow rounded-lg overflow-hidden">
-                    <div class="bg-yellow-500 px-6 py-4">
-                        <h3 class="text-xl font-bold text-white">Underperformers</h3>
-                        <p class="text-sm text-yellow-100 mt-1">Earned less than ${data.min_banners_threshold} banners</p>
+                <div class="rebel-card rounded-lg overflow-hidden">
+                    <div class="bg-gradient-to-r from-rebel-gold/20 via-rebel-orange/10 to-rebel-gold/20 px-6 py-5 border-b border-rebel-gold/30">
+                        <div class="flex items-center gap-3">
+                            <div class="w-10 h-10 rounded border border-rebel-gold/40 flex items-center justify-center bg-rebel-gold/20">
+                                <svg class="w-5 h-5 text-rebel-gold" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"></path>
+                                </svg>
+                            </div>
+                            <div>
+                                <h3 class="text-xl font-display font-bold text-white tracking-wide">Underperformers</h3>
+                                <p class="text-xs text-rebel-gold/60 font-mono">EARNED LESS THAN ${data.min_banners_threshold} BANNERS</p>
+                            </div>
+                        </div>
                     </div>
-                    <div class="px-6 py-4">
-                        ${renderParticipationTable(data.underperformers)}
+                    <div class="px-6 py-5">
+                        ${renderParticipationTable(data.underperformers, 'warning')}
                     </div>
                 </div>
-                ` : '<div class="bg-green-50 border-l-4 border-green-400 p-4"><p class="text-sm text-green-700">✓ No underperformers!</p></div>'}
+                ` : `
+                <div class="alert-success rounded-lg p-4">
+                    <div class="flex items-center gap-3">
+                        <svg class="w-5 h-5 text-green-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path>
+                        </svg>
+                        <p class="text-sm text-green-400 font-mono">ALL PERSONNEL PERFORMED ADEQUATELY</p>
+                    </div>
+                </div>
+                `}
 
                 <!-- Non-Participants -->
                 ${data.non_participants && data.non_participants.length > 0 ? `
-                <div class="bg-white shadow rounded-lg overflow-hidden">
-                    <div class="bg-red-500 px-6 py-4">
-                        <h3 class="text-xl font-bold text-white">Non-Participants</h3>
-                        <p class="text-sm text-red-100 mt-1">Did not attack or deploy defense</p>
+                <div class="imperial-card rounded-lg overflow-hidden">
+                    <div class="bg-gradient-to-r from-imperial-dark/50 via-imperial-red/20 to-imperial-dark/50 px-6 py-5 border-b border-imperial-red/30">
+                        <div class="flex items-center gap-3">
+                            <div class="w-10 h-10 rounded border border-imperial-red/40 flex items-center justify-center bg-imperial-red/20">
+                                <svg class="w-5 h-5 text-imperial-red" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M18.364 18.364A9 9 0 005.636 5.636m12.728 12.728A9 9 0 015.636 5.636m12.728 12.728L5.636 5.636"></path>
+                                </svg>
+                            </div>
+                            <div>
+                                <h3 class="text-xl font-display font-bold text-white tracking-wide">Non-Participants</h3>
+                                <p class="text-xs text-imperial-red/60 font-mono">DID NOT ATTACK OR DEPLOY DEFENSE</p>
+                            </div>
+                        </div>
                     </div>
-                    <div class="px-6 py-4">
-                        <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-2">
-                            ${data.non_participants.map(p => `<span class="text-sm text-gray-700">${p.player_name}</span>`).join('')}
+                    <div class="px-6 py-5">
+                        <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3">
+                            ${data.non_participants.map(p => `
+                                <div class="bg-imperial-red/10 border border-imperial-red/20 rounded px-3 py-2">
+                                    <span class="text-sm text-imperial-red font-mono">${p.player_name}</span>
+                                </div>
+                            `).join('')}
                         </div>
                     </div>
                 </div>
-                ` : '<div class="bg-green-50 border-l-4 border-green-400 p-4"><p class="text-sm text-green-700">✓ Everyone participated!</p></div>'}
+                ` : `
+                <div class="alert-success rounded-lg p-4">
+                    <div class="flex items-center gap-3">
+                        <svg class="w-5 h-5 text-green-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path>
+                        </svg>
+                        <p class="text-sm text-green-400 font-mono">ALL PERSONNEL PARTICIPATED</p>
+                    </div>
+                </div>
+                `}
 
                 <!-- Full Participation Table -->
-                <div class="bg-white shadow rounded-lg overflow-hidden">
-                    <div class="bg-blue-600 px-6 py-4">
-                        <h3 class="text-xl font-bold text-white">Full Participation Table</h3>
+                <div class="holo-card rounded-lg overflow-hidden">
+                    <div class="bg-gradient-to-r from-holo-blue/30 via-holo-cyan/20 to-holo-blue/30 px-6 py-5 border-b border-holo-cyan/30">
+                        <div class="flex items-center gap-3">
+                            <div class="w-10 h-10 rounded border border-holo-cyan/40 flex items-center justify-center bg-holo-cyan/20">
+                                <svg class="w-5 h-5 text-holo-cyan" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-3 7h3m-3 4h3m-6-4h.01M9 16h.01"></path>
+                                </svg>
+                            </div>
+                            <div>
+                                <h3 class="text-xl font-display font-bold text-white tracking-wide">Full Participation Report</h3>
+                                <p class="text-xs text-holo-cyan/60 font-mono">COMPLETE ROSTER PERFORMANCE</p>
+                            </div>
+                        </div>
                     </div>
-                    <div class="px-6 py-4">
+                    <div class="px-6 py-5">
                         ${renderParticipationTable(data.all_participants)}
                     </div>
                 </div>
@@ -387,35 +536,39 @@
         document.getElementById('report-content').innerHTML = html;
     }
 
-    function renderParticipationTable(participants) {
+    function renderParticipationTable(participants, variant = 'holo') {
         if (!participants || participants.length === 0) {
-            return '<p class="text-gray-500">No data available</p>';
+            return '<p class="text-gray-500 font-mono text-sm">NO DATA AVAILABLE</p>';
         }
 
+        const borderColor = variant === 'warning' ? 'border-rebel-gold' : 'border-holo-cyan';
+        const headerBg = variant === 'warning' ? 'bg-rebel-gold/10' : 'bg-holo-cyan/10';
+        const headerText = variant === 'warning' ? 'text-rebel-gold' : 'text-holo-cyan';
+
         return `
-            <div class="overflow-x-auto">
-                <table class="min-w-full divide-y divide-gray-200">
-                    <thead class="bg-gray-50">
+            <div class="overflow-x-auto rounded-lg border ${borderColor}/20">
+                <table class="min-w-full holo-table">
+                    <thead class="${headerBg}">
                         <tr>
-                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Player</th>
-                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Attacks</th>
-                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Off Banners</th>
-                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Def Banners</th>
-                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Total</th>
-                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Squads</th>
-                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Holds</th>
+                            <th class="px-6 py-3 text-left text-xs font-semibold ${headerText} uppercase tracking-wider">Player</th>
+                            <th class="px-6 py-3 text-left text-xs font-semibold ${headerText} uppercase tracking-wider">Attacks</th>
+                            <th class="px-6 py-3 text-left text-xs font-semibold ${headerText} uppercase tracking-wider">Off Banners</th>
+                            <th class="px-6 py-3 text-left text-xs font-semibold ${headerText} uppercase tracking-wider">Def Banners</th>
+                            <th class="px-6 py-3 text-left text-xs font-semibold ${headerText} uppercase tracking-wider">Total</th>
+                            <th class="px-6 py-3 text-left text-xs font-semibold ${headerText} uppercase tracking-wider">Squads</th>
+                            <th class="px-6 py-3 text-left text-xs font-semibold ${headerText} uppercase tracking-wider">Holds</th>
                         </tr>
                     </thead>
-                    <tbody class="bg-white divide-y divide-gray-200">
+                    <tbody>
                         ${participants.map(p => `
-                            <tr>
-                                <td class="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900">${p.player_name}</td>
-                                <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">${p.attacks}</td>
-                                <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">${p.offensive_banners}</td>
-                                <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">${p.defensive_banners}</td>
-                                <td class="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900">${p.total_banners}</td>
-                                <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">${p.squads_deployed}</td>
-                                <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">${p.defensive_holds}</td>
+                            <tr class="border-b ${borderColor}/10 hover:bg-white/5">
+                                <td class="px-6 py-4 whitespace-nowrap text-sm font-medium text-white">${p.player_name}</td>
+                                <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-400 font-mono">${p.attacks}</td>
+                                <td class="px-6 py-4 whitespace-nowrap text-sm text-holo-cyan font-mono">${p.offensive_banners}</td>
+                                <td class="px-6 py-4 whitespace-nowrap text-sm text-holo-purple font-mono">${p.defensive_banners}</td>
+                                <td class="px-6 py-4 whitespace-nowrap text-sm font-bold text-swgold font-mono">${p.total_banners}</td>
+                                <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-400 font-mono">${p.squads_deployed}</td>
+                                <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-400 font-mono">${p.defensive_holds}</td>
                             </tr>
                         `).join('')}
                     </tbody>

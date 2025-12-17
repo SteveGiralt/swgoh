@@ -1,23 +1,30 @@
 {% extends "base.html" %}
 
-{% block title %}Dashboard - SWGOH Analyzer{% endblock %}
+{% block title %}Command Center - SWGOH Analyzer{% endblock %}
 
 {% block content %}
 <div class="px-4 sm:px-0">
-    <h2 class="text-3xl font-bold text-gray-900 mb-6">Dashboard</h2>
+    <!-- Page Header -->
+    <div class="mb-8">
+        <h2 class="font-display text-3xl font-bold text-swgold tracking-wider text-glow-subtle">
+            COMMAND CENTER
+        </h2>
+        <p class="text-holo-cyan/60 font-mono text-sm mt-1 tracking-wide">// TACTICAL OVERVIEW</p>
+    </div>
 
     <!-- API Status Alert -->
     {% if not api_configured %}
-    <div class="mb-6 bg-yellow-50 border-l-4 border-yellow-400 p-4">
-        <div class="flex">
-            <div class="flex-shrink-0">
-                <svg class="h-5 w-5 text-yellow-400" viewBox="0 0 20 20" fill="currentColor">
+    <div class="mb-6 alert-warning rounded-lg p-4">
+        <div class="flex items-start gap-3">
+            <div class="flex-shrink-0 mt-0.5">
+                <svg class="h-5 w-5 text-rebel-gold" viewBox="0 0 20 20" fill="currentColor">
                     <path fill-rule="evenodd" d="M8.257 3.099c.765-1.36 2.722-1.36 3.486 0l5.58 9.92c.75 1.334-.213 2.98-1.742 2.98H4.42c-1.53 0-2.493-1.646-1.743-2.98l5.58-9.92zM11 13a1 1 0 11-2 0 1 1 0 012 0zm-1-8a1 1 0 00-1 1v3a1 1 0 002 0V6a1 1 0 00-1-1z" clip-rule="evenodd"/>
                 </svg>
             </div>
-            <div class="ml-3">
-                <p class="text-sm text-yellow-700">
-                    API credentials not configured. Please set <code class="bg-yellow-100 px-1 rounded">SWGOH_API_KEY</code> and <code class="bg-yellow-100 px-1 rounded">SWGOH_DISCORD_ID</code> in your .env file.
+            <div>
+                <p class="text-sm text-rebel-gold font-semibold mb-1">API Credentials Required</p>
+                <p class="text-sm text-rebel-gold/80 font-mono">
+                    Configure <code class="bg-rebel-gold/20 px-1.5 py-0.5 rounded text-rebel-gold">SWGOH_API_KEY</code> and <code class="bg-rebel-gold/20 px-1.5 py-0.5 rounded text-rebel-gold">SWGOH_DISCORD_ID</code> in your .env file.
                 </p>
             </div>
         </div>
@@ -27,94 +34,171 @@
     <!-- Data Status Cards -->
     <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-8">
         <!-- TW Logs Card -->
-        <div class="bg-white overflow-hidden shadow rounded-lg">
-            <div class="px-4 py-5 sm:p-6">
-                <div class="flex items-center justify-between mb-4">
-                    <h3 class="text-lg font-medium text-gray-900">Territory Wars Logs</h3>
-                    <span class="inline-flex items-center rounded-full px-3 py-0.5 text-sm font-medium {% if tw_logs_exists %}bg-green-100 text-green-800{% else %}bg-gray-100 text-gray-800{% endif %}">
-                        {% if tw_logs_exists %}✓ Available{% else %}No Data{% endif %}
+        <div class="holo-card rounded-lg holo-scan corner-decoration">
+            <div class="p-6">
+                <div class="flex items-center justify-between mb-6">
+                    <div class="flex items-center gap-3">
+                        <div class="w-10 h-10 rounded border border-holo-cyan/30 flex items-center justify-center bg-holo-cyan/10">
+                            <svg class="w-5 h-5 text-holo-cyan" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
+                            </svg>
+                        </div>
+                        <div>
+                            <h3 class="text-lg font-semibold text-white tracking-wide">Territory Wars Logs</h3>
+                            <p class="text-xs text-holo-cyan/50 font-mono">COMBAT DATA</p>
+                        </div>
+                    </div>
+                    <span class="inline-flex items-center rounded px-3 py-1 text-xs font-semibold tracking-wider uppercase {% if tw_logs_exists %}badge-success{% else %}badge-holo{% endif %}">
+                        {% if tw_logs_exists %}
+                        <span class="w-1.5 h-1.5 rounded-full bg-green-400 mr-2 animate-pulse"></span>
+                        AVAILABLE
+                        {% else %}
+                        <span class="w-1.5 h-1.5 rounded-full bg-gray-500 mr-2"></span>
+                        NO DATA
+                        {% endif %}
                     </span>
                 </div>
-                <div class="text-sm text-gray-500 mb-4">
-                    <p>Last refreshed: <span class="font-medium text-gray-900">{{ tw_logs_refreshed }}</span></p>
+
+                <div class="bg-space-800/50 rounded p-3 mb-5 border border-holo-cyan/10">
+                    <div class="flex items-center justify-between">
+                        <span class="text-xs text-gray-500 uppercase tracking-wider">Last Sync</span>
+                        <span class="text-sm font-mono text-holo-cyan">{{ tw_logs_refreshed }}</span>
+                    </div>
                 </div>
-                <button onclick="refreshTWLogs()" class="w-full inline-flex justify-center items-center px-4 py-2 border border-transparent text-sm font-medium rounded-md shadow-sm text-white bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500" {% if not api_configured %}disabled{% endif %}>
-                    <svg class="animate-spin -ml-1 mr-3 h-5 w-5 text-white hidden" id="tw-spinner" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+
+                <button onclick="refreshTWLogs()" class="w-full btn-holo rounded px-4 py-3 text-sm flex items-center justify-center gap-2" {% if not api_configured %}disabled{% endif %}>
+                    <svg class="animate-spin h-4 w-4 hidden" id="tw-spinner" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
                         <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
                         <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
                     </svg>
-                    Refresh TW Data
+                    <span>Refresh TW Data</span>
                 </button>
             </div>
         </div>
 
         <!-- Guild Roster Card -->
-        <div class="bg-white overflow-hidden shadow rounded-lg">
-            <div class="px-4 py-5 sm:p-6">
-                <div class="flex items-center justify-between mb-4">
-                    <h3 class="text-lg font-medium text-gray-900">Guild Roster</h3>
-                    <span class="inline-flex items-center rounded-full px-3 py-0.5 text-sm font-medium {% if guild_data_exists %}bg-green-100 text-green-800{% else %}bg-gray-100 text-gray-800{% endif %}">
-                        {% if guild_data_exists %}✓ Available{% else %}No Data{% endif %}
+        <div class="holo-card rounded-lg holo-scan corner-decoration">
+            <div class="p-6">
+                <div class="flex items-center justify-between mb-6">
+                    <div class="flex items-center gap-3">
+                        <div class="w-10 h-10 rounded border border-holo-cyan/30 flex items-center justify-center bg-holo-cyan/10">
+                            <svg class="w-5 h-5 text-holo-cyan" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z"></path>
+                            </svg>
+                        </div>
+                        <div>
+                            <h3 class="text-lg font-semibold text-white tracking-wide">Guild Roster</h3>
+                            <p class="text-xs text-holo-cyan/50 font-mono">PERSONNEL DATA</p>
+                        </div>
+                    </div>
+                    <span class="inline-flex items-center rounded px-3 py-1 text-xs font-semibold tracking-wider uppercase {% if guild_data_exists %}badge-success{% else %}badge-holo{% endif %}">
+                        {% if guild_data_exists %}
+                        <span class="w-1.5 h-1.5 rounded-full bg-green-400 mr-2 animate-pulse"></span>
+                        AVAILABLE
+                        {% else %}
+                        <span class="w-1.5 h-1.5 rounded-full bg-gray-500 mr-2"></span>
+                        NO DATA
+                        {% endif %}
                     </span>
                 </div>
-                <div class="text-sm text-gray-500 mb-4">
-                    <p>Last refreshed: <span class="font-medium text-gray-900">{{ guild_roster_refreshed }}</span></p>
+
+                <div class="bg-space-800/50 rounded p-3 mb-5 border border-holo-cyan/10">
+                    <div class="flex items-center justify-between">
+                        <span class="text-xs text-gray-500 uppercase tracking-wider">Last Sync</span>
+                        <span class="text-sm font-mono text-holo-cyan">{{ guild_roster_refreshed }}</span>
+                    </div>
                 </div>
-                <button onclick="refreshGuildRoster()" class="w-full inline-flex justify-center items-center px-4 py-2 border border-transparent text-sm font-medium rounded-md shadow-sm text-white bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500" {% if not api_configured %}disabled{% endif %}>
-                    <svg class="animate-spin -ml-1 mr-3 h-5 w-5 text-white hidden" id="guild-spinner" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+
+                <button onclick="refreshGuildRoster()" class="w-full btn-holo rounded px-4 py-3 text-sm flex items-center justify-center gap-2" {% if not api_configured %}disabled{% endif %}>
+                    <svg class="animate-spin h-4 w-4 hidden" id="guild-spinner" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
                         <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
                         <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
                     </svg>
-                    Refresh Guild Roster
+                    <span>Refresh Guild Roster</span>
                 </button>
             </div>
         </div>
     </div>
 
     <!-- Quick Actions -->
-    <div class="bg-white shadow rounded-lg">
-        <div class="px-4 py-5 sm:p-6">
-            <h3 class="text-lg font-medium text-gray-900 mb-4">Quick Actions</h3>
+    <div class="holo-card rounded-lg">
+        <div class="p-6">
+            <div class="flex items-center gap-3 mb-6">
+                <div class="w-8 h-8 rounded border border-swgold/30 flex items-center justify-center bg-swgold/10">
+                    <svg class="w-4 h-4 text-swgold" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"></path>
+                    </svg>
+                </div>
+                <div>
+                    <h3 class="text-lg font-semibold text-swgold tracking-wide">Quick Actions</h3>
+                    <p class="text-xs text-swgold/50 font-mono">NAVIGATION CONSOLE</p>
+                </div>
+            </div>
+
             <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
-                <a href="/roster" class="block p-6 bg-gradient-to-br from-green-500 to-green-600 rounded-lg shadow-md hover:shadow-lg transition-shadow text-white">
-                    <div class="flex items-center justify-between mb-2">
-                        <h4 class="text-lg font-semibold">Guild Roster</h4>
-                        <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z"></path>
+                <!-- Guild Roster Link -->
+                <a href="/roster" class="group block p-5 rounded-lg rebel-card transition-all duration-300 hover:scale-[1.02] hover:border-rebel-gold/40">
+                    <div class="flex items-start justify-between mb-3">
+                        <div class="w-12 h-12 rounded-lg bg-rebel-gold/20 border border-rebel-gold/30 flex items-center justify-center group-hover:bg-rebel-gold/30 transition-colors">
+                            <svg class="w-6 h-6 text-rebel-gold" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z"></path>
+                            </svg>
+                        </div>
+                        <svg class="w-5 h-5 text-rebel-gold/30 group-hover:text-rebel-gold/60 group-hover:translate-x-1 transition-all" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path>
                         </svg>
                     </div>
-                    <p class="text-sm text-green-100">View guild members, GP, levels, and roles</p>
+                    <h4 class="text-base font-semibold text-rebel-gold mb-1 tracking-wide">Guild Roster</h4>
+                    <p class="text-xs text-rebel-gold/60 font-mono leading-relaxed">View members, GP, levels, and roles</p>
                 </a>
 
-                <a href="/reports" class="block p-6 bg-gradient-to-br from-blue-500 to-blue-600 rounded-lg shadow-md hover:shadow-lg transition-shadow text-white">
-                    <div class="flex items-center justify-between mb-2">
-                        <h4 class="text-lg font-semibold">TW Reports</h4>
-                        <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"></path>
+                <!-- TW Reports Link -->
+                <a href="/reports" class="group block p-5 rounded-lg holo-card transition-all duration-300 hover:scale-[1.02] hover:border-holo-cyan/40">
+                    <div class="flex items-start justify-between mb-3">
+                        <div class="w-12 h-12 rounded-lg bg-holo-cyan/20 border border-holo-cyan/30 flex items-center justify-center group-hover:bg-holo-cyan/30 transition-colors">
+                            <svg class="w-6 h-6 text-holo-cyan" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"></path>
+                            </svg>
+                        </div>
+                        <svg class="w-5 h-5 text-holo-cyan/30 group-hover:text-holo-cyan/60 group-hover:translate-x-1 transition-all" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path>
                         </svg>
                     </div>
-                    <p class="text-sm text-blue-100">Analyze TW performance, leaders, defense, and participation</p>
+                    <h4 class="text-base font-semibold text-holo-cyan mb-1 tracking-wide">TW Reports</h4>
+                    <p class="text-xs text-holo-cyan/60 font-mono leading-relaxed">Analyze performance and participation</p>
                 </a>
 
-                <a href="/ai-query" class="block p-6 bg-gradient-to-br from-purple-500 to-purple-600 rounded-lg shadow-md hover:shadow-lg transition-shadow text-white">
-                    <div class="flex items-center justify-between mb-2">
-                        <h4 class="text-lg font-semibold">AI Query</h4>
-                        <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8.228 9c.549-1.165 2.03-2 3.772-2 2.21 0 4 1.343 4 3 0 1.4-1.278 2.575-3.006 2.907-.542.104-.994.54-.994 1.093m0 3h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                <!-- AI Query Link -->
+                <a href="/ai-query" class="group block p-5 rounded-lg transition-all duration-300 hover:scale-[1.02]" style="background: linear-gradient(135deg, rgba(136, 85, 255, 0.1) 0%, rgba(85, 51, 153, 0.05) 100%); border: 1px solid rgba(136, 85, 255, 0.2);" onmouseover="this.style.borderColor='rgba(136, 85, 255, 0.4)'" onmouseout="this.style.borderColor='rgba(136, 85, 255, 0.2)'">
+                    <div class="flex items-start justify-between mb-3">
+                        <div class="w-12 h-12 rounded-lg bg-holo-purple/20 border border-holo-purple/30 flex items-center justify-center group-hover:bg-holo-purple/30 transition-colors">
+                            <svg class="w-6 h-6 text-holo-purple" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M8.228 9c.549-1.165 2.03-2 3.772-2 2.21 0 4 1.343 4 3 0 1.4-1.278 2.575-3.006 2.907-.542.104-.994.54-.994 1.093m0 3h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                            </svg>
+                        </div>
+                        <svg class="w-5 h-5 text-holo-purple/30 group-hover:text-holo-purple/60 group-hover:translate-x-1 transition-all" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path>
                         </svg>
                     </div>
-                    <p class="text-sm text-purple-100">Ask questions about your TW data using natural language</p>
+                    <h4 class="text-base font-semibold text-holo-purple mb-1 tracking-wide">AI Query</h4>
+                    <p class="text-xs text-holo-purple/60 font-mono leading-relaxed">Natural language data analysis</p>
                 </a>
 
-                <a href="/settings" class="block p-6 bg-gradient-to-br from-gray-500 to-gray-600 rounded-lg shadow-md hover:shadow-lg transition-shadow text-white">
-                    <div class="flex items-center justify-between mb-2">
-                        <h4 class="text-lg font-semibold">Settings</h4>
-                        <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"></path>
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path>
+                <!-- Settings Link -->
+                <a href="/settings" class="group block p-5 rounded-lg transition-all duration-300 hover:scale-[1.02]" style="background: linear-gradient(135deg, rgba(100, 100, 120, 0.1) 0%, rgba(60, 60, 80, 0.05) 100%); border: 1px solid rgba(100, 100, 120, 0.2);" onmouseover="this.style.borderColor='rgba(100, 100, 120, 0.4)'" onmouseout="this.style.borderColor='rgba(100, 100, 120, 0.2)'">
+                    <div class="flex items-start justify-between mb-3">
+                        <div class="w-12 h-12 rounded-lg bg-gray-500/20 border border-gray-500/30 flex items-center justify-center group-hover:bg-gray-500/30 transition-colors">
+                            <svg class="w-6 h-6 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"></path>
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path>
+                            </svg>
+                        </div>
+                        <svg class="w-5 h-5 text-gray-500/30 group-hover:text-gray-500/60 group-hover:translate-x-1 transition-all" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path>
                         </svg>
                     </div>
-                    <p class="text-sm text-gray-100">Configure guild settings and preferences</p>
+                    <h4 class="text-base font-semibold text-gray-300 mb-1 tracking-wide">Settings</h4>
+                    <p class="text-xs text-gray-500 font-mono leading-relaxed">Configure guild and preferences</p>
                 </a>
             </div>
         </div>
