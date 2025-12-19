@@ -325,13 +325,13 @@ class SWGOHAPIClient:
         return players
 
 
-def analyze_tw_logs(file_path: str, our_guild_id: str = 'BQ4f8IJyRma4IWSSCurp4Q', our_guild_name: str = None, client: 'SWGOHAPIClient' = None) -> tuple[pd.DataFrame, pd.DataFrame, pd.DataFrame, pd.DataFrame, str, str]:
+def analyze_tw_logs(file_path: str, our_guild_id: str = None, our_guild_name: str = None, client: 'SWGOHAPIClient' = None) -> tuple[pd.DataFrame, pd.DataFrame, pd.DataFrame, pd.DataFrame, str, str]:
     """
     Analyze TW logs from a JSON file and extract player statistics.
 
     Args:
         file_path: Path to the TW logs JSON file
-        our_guild_id: Our guild ID to filter attacks (default: BQ4f8IJyRma4IWSSCurp4Q)
+        our_guild_id: Our guild ID to filter attacks (from SWGOH_GUILD_ID env var if not provided)
         our_guild_name: Optional guild name (will be fetched from API if client provided and name not specified)
         client: Optional SWGOHAPIClient instance to fetch guild name from API
 
@@ -443,13 +443,13 @@ def analyze_tw_logs(file_path: str, our_guild_id: str = 'BQ4f8IJyRma4IWSSCurp4Q'
             try:
                 logger.info("Fetching guild name from API...")
                 guild_data = client.get_guild(our_guild_id)
-                our_guild_name = guild_data.get('events', {}).get('guild', {}).get('name', 'DarthJedii56')
+                our_guild_name = guild_data.get('events', {}).get('guild', {}).get('name', 'Our Guild')
                 logger.info(f"Retrieved guild name: {our_guild_name}")
             except Exception as e:
                 logger.warning(f"Could not fetch guild name from API: {e}")
-                our_guild_name = "DarthJedii56"
+                our_guild_name = "Our Guild"
         else:
-            our_guild_name = "DarthJedii56"
+            our_guild_name = "Our Guild"
 
     # Get opponent guild name from most common attacker in opponent attacks
     opponent_guild_name = "Opponent Guild"
@@ -544,8 +544,8 @@ def main():
     )
     parser.add_argument(
         '--ally-code',
-        default='657146191',
-        help='Player ally code to query (default: 657146191)'
+        default=os.getenv('SWGOH_ALLY_CODE'),
+        help='Player ally code to query (default: from SWGOH_ALLY_CODE env var)'
     )
     parser.add_argument(
         '--endpoint',
@@ -555,8 +555,8 @@ def main():
     )
     parser.add_argument(
         '--guild-id',
-        default='BQ4f8IJyRma4IWSSCurp4Q',
-        help='Guild ID (default: BQ4f8IJyRma4IWSSCurp4Q)'
+        default=os.getenv('SWGOH_GUILD_ID'),
+        help='Guild ID (default: from SWGOH_GUILD_ID env var)'
     )
     parser.add_argument(
         '--list-players',

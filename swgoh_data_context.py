@@ -48,7 +48,7 @@ class SWGOHDataContext:
     critical information for analysis.
     """
 
-    def __init__(self, guild_id: str = "BQ4f8IJyRma4IWSSCurp4Q", guild_name: str = "DarthJedii56"):
+    def __init__(self, guild_id: str = None, guild_name: str = None):
         """
         Initialize the data context builder.
 

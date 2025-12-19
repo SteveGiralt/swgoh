@@ -34,8 +34,8 @@ class SWGOHMenu:
         """Initialize the menu system."""
         self.api_key = os.getenv('SWGOH_API_KEY')
         self.discord_id = os.getenv('SWGOH_DISCORD_ID')
-        self.guild_id = os.getenv('SWGOH_GUILD_ID', 'BQ4f8IJyRma4IWSSCurp4Q')
-        self.ally_code = os.getenv('SWGOH_ALLY_CODE', '657146191')
+        self.guild_id = os.getenv('SWGOH_GUILD_ID')
+        self.ally_code = os.getenv('SWGOH_ALLY_CODE')
 
         # Data directory for cached files (local to project)
         self.data_dir = Path(__file__).parent / 'data'

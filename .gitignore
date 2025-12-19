@@ -46,6 +46,9 @@ env/
 # Data directory (cached API responses)
 data/
 
+# Node
+node_modules/
+
 # OS files
 .DS_Store
 Thumbs.db

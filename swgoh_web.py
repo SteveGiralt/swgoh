@@ -39,8 +39,8 @@ GUILD_DATA_FILE = DATA_DIR / 'guild_data.json'
 METADATA_FILE = DATA_DIR / 'metadata.json'
 
 # Configuration
-GUILD_ID = os.getenv('SWGOH_GUILD_ID', 'BQ4f8IJyRma4IWSSCurp4Q')
-ALLY_CODE = os.getenv('SWGOH_ALLY_CODE', '657146191')
+GUILD_ID = os.getenv('SWGOH_GUILD_ID')
+ALLY_CODE = os.getenv('SWGOH_ALLY_CODE')
 API_KEY = os.getenv('SWGOH_API_KEY')
 DISCORD_ID = os.getenv('SWGOH_DISCORD_ID')
 

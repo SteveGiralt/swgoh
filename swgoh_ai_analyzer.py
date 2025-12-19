@@ -317,8 +317,8 @@ def create_analyzer(
 
     # Create data context
     context = SWGOHDataContext(
-        guild_id=guild_id or "BQ4f8IJyRma4IWSSCurp4Q",
-        guild_name=guild_name or "DarthJedii56"
+        guild_id=guild_id or os.getenv('SWGOH_GUILD_ID'),
+        guild_name=guild_name
     )
 
     # Load TW data

@@ -6,6 +6,7 @@ Tests basic functionality of the AI analyzer without making actual API calls.
 """
 
 import sys
+import os
 from pathlib import Path
 
 # Test imports
@@ -86,11 +87,14 @@ print("\n" + "="*50)
 print("Testing TW Leaderboard Integration")
 print("="*50)
 
+from dotenv import load_dotenv
+load_dotenv()
+
 DATA_DIR = Path(__file__).parent / 'data'
 TW_LOGS_FILE = DATA_DIR / 'tw_logs.json'
 TW_LEADERBOARD_FILE = DATA_DIR / 'tw_leaderboard.json'
 GUILD_DATA_FILE = DATA_DIR / 'guild_data.json'
-GUILD_ID = 'BQ4f8IJyRma4IWSSCurp4Q'
+GUILD_ID = os.getenv('SWGOH_GUILD_ID')
 
 def test_leaderboard_integration():
     """Test that leaderboard data is being used for accurate banner totals."""

@@ -32,9 +32,9 @@ Configure these variables:
 SWGOH_API_KEY=your_api_key_here
 SWGOH_DISCORD_ID=your_discord_id_here
 
-# Optional - defaults shown
-SWGOH_GUILD_ID=BQ4f8IJyRma4IWSSCurp4Q
-SWGOH_ALLY_CODE=657146191
+# Optional - your guild and player info
+SWGOH_GUILD_ID=your_guild_id_here
+SWGOH_ALLY_CODE=123456789
 
 # AI Provider (choose one: openai, anthropic, google)
 DEFAULT_AI_PROVIDER=openai
@@ -99,7 +99,7 @@ python swgoh_api_client.py --endpoint analyze-tw --input-file twlogs.json
 python swgoh_api_client.py --endpoint guild
 
 # Get player info
-python swgoh_api_client.py --endpoint player --ally-code 657146191
+python swgoh_api_client.py --endpoint player --ally-code 123456789
 
 # AI query
 python swgoh_api_client.py --endpoint ai-query --input-file twlogs.json \
@@ -419,10 +419,7 @@ Web UI uses Tailwind CSS from CDN. Check internet connection and refresh with Ct
 ## Development Notes
 
 ### Guild Information
-- **Our Guild**: DarthJedii56
-- **Guild ID**: `BQ4f8IJyRma4IWSSCurp4Q`
-- **Default Ally Code**: `657146191`
-- **Test Player**: devNull (in our guild)
+Configure your guild ID and ally code in the `.env` file.
 
 ### Tracking Defeats/Losses
 Defeats are counted by finding players as defenders in opponent SQUAD_WIN events:

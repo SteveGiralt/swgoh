@@ -9,7 +9,7 @@ import os
 from dotenv import load_dotenv
 load_dotenv()
 
-GUILD_ID = os.getenv('SWGOH_GUILD_ID', 'BQ4f8IJyRma4IWSSCurp4Q')
+GUILD_ID = os.getenv('SWGOH_GUILD_ID')
 DATA_DIR = Path(__file__).parent / 'data'
 TW_LOGS_FILE = DATA_DIR / 'tw_logs.json'
 
